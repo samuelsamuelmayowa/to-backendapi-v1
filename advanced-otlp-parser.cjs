@@ -1,7 +1,7 @@
 'use strict';
 // Fixed-field projection: never persist an arbitrary span/attribute/event object.
 const METHODS = new Set(['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','TRACE','CONNECT','_OTHER']);
-const SYSTEMS = new Set(['mysql','postgresql','sqlite','redis','mongodb']);
+const SYSTEMS = new Set(['mysql','postgresql','sqlite','redis','mongodb','mariadb']);
 const OPERATIONS = new Set(['SELECT','INSERT','UPDATE','DELETE','CREATE','ALTER','DROP','BEGIN','COMMIT','ROLLBACK','GET','SET','DEL','FIND','FINDONE','AGGREGATE','COUNT','PING','EXECUTE']);
 const ERRORS = new Set(['Error','TypeError','RangeError','SyntaxError','ReferenceError','TimeoutError','AbortError','ECONNREFUSED','ECONNRESET','ETIMEDOUT','ENOTFOUND','timeout']);
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
@@ -44,7 +44,8 @@ function route(value) {
   return value.split('/').map(segment => /^[:*{]/.test(segment) ? segment
     : /\d/.test(segment) || segment.length > 32 ? ':id' : segment).join('/');
 }
-function parseAdvancedSpans(body, projectId, now = Date.now()) {
+function safeIdentifier(value) { return typeof value === 'string' && /^[A-Za-z_][A-Za-z0-9_.-]{0,62}$/.test(value) ? value : null; }
+function parseAdvancedSpans(body, projectId, now = Date.now(), options = {}) {
   if (!body || !Array.isArray(body.resourceSpans)) fail('Expected OTLP resourceSpans array');
   if (body.resourceSpans.length > 10) fail('Too many resources', 413);
   const rows = []; let total = 0;
@@ -76,12 +77,14 @@ function parseAdvancedSpans(body, projectId, now = Date.now()) {
         const start = timestamp(span.startTimeUnixNano), end = timestamp(span.endTimeUnixNano);
         const startMs = Number(start / 1000000n);
         if (end < start || end - start > 86400000000000n || startMs < now - 7 * 86400000 || Number(end / 1000000n) > now + 300000) fail('Span timestamps outside collection window');
-        const kind = span.kind === 2 || span.kind === 'SPAN_KIND_SERVER' ? 'SERVER'
+        const logical = scope.scope?.name === '@opentelemetry/instrumentation-mongoose';
+        const kind = logical && (span.kind === 1 || span.kind === 'SPAN_KIND_INTERNAL') ? 'INTERNAL' : span.kind === 2 || span.kind === 'SPAN_KIND_SERVER' ? 'SERVER'
           : span.kind === 3 || span.kind === 'SPAN_KIND_CLIENT' ? 'CLIENT' : null;
         let method = a.get('http.request.method') ?? a.get('http.method');
         method = typeof method === 'string' && METHODS.has(method) ? method : null;
-        const system = a.get('db.system.name') ?? a.get('db.system');
-        const database = kind === 'CLIENT' && SYSTEMS.has(system) && !method;
+        const rawSystem = a.get('db.system.name') ?? a.get('db.system');
+        const system = ({postgres:'postgresql',mongo:'mongodb'})[rawSystem] || rawSystem;
+        const database = (kind === 'CLIENT' || logical) && SYSTEMS.has(system) && !method;
         if (!kind || !method && !database) continue;
         let status = a.get('http.response.status_code') ?? a.get('http.status_code');
         status = typeof status === 'string' && /^\d{3}$/.test(status) ? Number(status) : status;
@@ -95,6 +98,10 @@ function parseAdvancedSpans(body, projectId, now = Date.now()) {
           span_name: database ? `${system} ${operation}` : `HTTP ${kind} ${method}`,
           environment: ['development','staging','production','test'].includes(env) ? env : null,
           service_version: typeof version === 'string' && /^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(version) ? version : null,
+          db_namespace: database && options.allowDatabaseNames ? safeIdentifier(a.get('db.namespace') ?? a.get('db.name')) : null,
+          db_collection: database && options.allowDatabaseNames ? safeIdentifier(a.get('db.collection.name') ?? a.get('db.mongodb.collection') ?? a.get('db.sql.table')) : null,
+          db_layer: database ? logical ? 'logical' : 'physical' : null,
+          operation_status: span.status?.code === 2 || span.status?.code === 'STATUS_CODE_ERROR' || errorType ? 'error' : span.status?.code === 1 || span.status?.code === 'STATUS_CODE_OK' ? 'ok' : 'unknown',
           db_system: database ? system : null, db_operation: operation, error_type: errorType,
           http_method: method, http_route: kind === 'SERVER' ? route(a.get('http.route')) : null, http_status: status,
           duration_ms: Math.round(Number(end - start) / 1000) / 1000,

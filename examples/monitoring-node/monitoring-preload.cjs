@@ -5,7 +5,7 @@ const { BatchSpanProcessor } = require('@opentelemetry/sdk-trace');
 const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-http');
 const { resourceFromAttributes } = require('@opentelemetry/resources');
 const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumentations-node');
-const systems = new Set(['mysql', 'postgresql', 'sqlite', 'redis', 'mongodb']);
+const systems = new Set(['mysql', 'postgresql', 'sqlite', 'redis', 'mongodb', 'mariadb']);
 const operations = new Set(['SELECT','INSERT','UPDATE','DELETE','CREATE','ALTER','DROP','BEGIN','COMMIT','ROLLBACK','GET','SET','DEL','FIND','FINDONE','AGGREGATE','COUNT','PING','EXECUTE']);
 const errors = new Set(['Error','TypeError','RangeError','SyntaxError','ReferenceError','TimeoutError','AbortError','ECONNREFUSED','ECONNRESET','ETIMEDOUT','ENOTFOUND','timeout']);
 const methods = new Set(['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','TRACE','CONNECT','_OTHER']);
@@ -17,10 +17,16 @@ function sanitizeSpan(span) {
   const input = span.attributes, attributes = {};
   const method = input['http.request.method'] ?? input['http.method'];
   const system = input['db.system.name'] ?? input['db.system'];
-  const database = span.kind === 2 && systems.has(system) && !methods.has(method);
-  if (span.kind !== 1 && span.kind !== 2 || !database && !methods.has(method)) return null;
+  const logical = span.instrumentationScope?.name === '@opentelemetry/instrumentation-mongoose';
+  const database = (span.kind === 2 || logical && span.kind === 0) && systems.has(system) && !methods.has(method);
+  if (!logical && span.kind !== 1 && span.kind !== 2 || !database && !methods.has(method)) return null;
   if (database) {
     attributes['db.system.name'] = system;
+    if (process.env.MONITORING_DATABASE_NAMES_ENABLED === 'true') {
+      for (const [key,value] of [['db.namespace',input['db.namespace'] ?? input['db.name']],['db.collection.name',input['db.collection.name'] ?? input['db.mongodb.collection'] ?? input['db.sql.table']]]) {
+        if (typeof value === 'string' && /^[A-Za-z_][A-Za-z0-9_.-]{0,62}$/.test(value)) attributes[key]=value;
+      }
+    }
     const operation = input['db.operation.name'] ?? input['db.operation'];
     if (typeof operation === 'string' && operations.has(operation.toUpperCase())) attributes['db.operation.name'] = operation.toUpperCase();
   } else {
@@ -40,8 +46,8 @@ function sanitizeSpan(span) {
     kind: span.kind, spanContext: () => context(span.spanContext()), parentSpanContext: context(span.parentSpanContext),
     startTime: span.startTime, endTime: span.endTime, duration: span.duration, ended: span.ended,
     status: { code: span.status.code }, attributes, events: [], links: [],
-    resource: resourceFromAttributes({ 'service.name': /^[A-Za-z][A-Za-z0-9_.-]{0,99}$/.test(process.env.OTEL_SERVICE_NAME || '') ? process.env.OTEL_SERVICE_NAME : 'node-service' }),
-    instrumentationScope: { name: 'to-monitoring-safe-export' },
+    resource: resourceFromAttributes({ 'service.name': /^[A-Za-z][A-Za-z0-9_.-]{0,99}$/.test(process.env.OTEL_SERVICE_NAME || '') ? process.env.OTEL_SERVICE_NAME : 'node-service', ...(['development','staging','production','test'].includes(process.env.OTEL_DEPLOYMENT_ENVIRONMENT) ? {'deployment.environment.name':process.env.OTEL_DEPLOYMENT_ENVIRONMENT} : {}) }),
+    instrumentationScope: { name: logical ? '@opentelemetry/instrumentation-mongoose' : 'to-monitoring-safe-export' },
     droppedAttributesCount: 0, droppedEventsCount: 0, droppedLinksCount: 0,
   };
 }
@@ -62,7 +68,7 @@ if (process.env.OTEL_SDK_DISABLED !== 'true') {
     instrumentations: [getNodeAutoInstrumentations({
       '@opentelemetry/instrumentation-mongodb': { enhancedDatabaseReporting: false, dbStatementSerializer: () => '' },
       '@opentelemetry/instrumentation-mysql2': { maskStatement: true, maskStatementHook: () => '', addSqlCommenterCommentToQueries: false },
-      '@opentelemetry/instrumentation-mongoose': { enabled: false },
+      '@opentelemetry/instrumentation-mongoose': { enabled: true, dbStatementSerializer: () => '' },
     })],
   });
   sdk.start();

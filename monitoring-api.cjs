@@ -160,25 +160,29 @@ function createManagementRouter({ supabase, resolveUserId, advancedTraces = proc
       const hours = Number(req.query.hours ?? 24), threshold = Number(req.query.threshold ?? 500);
       if (![1,24,168].includes(hours) || !Number.isFinite(threshold) || threshold < 1 || threshold > 86400000) return errorResponse(res, 400, 'Invalid range or threshold');
       const system = req.query.system, service = req.query.service;
-      if (system !== undefined && !['mysql','postgresql','sqlite','redis','mongodb'].includes(system)
+      const environment = req.query.environment;
+      if (environment !== undefined && !['development','staging','production','test'].includes(environment)) return errorResponse(res,400,'Invalid environment');
+      if (system !== undefined && !['mysql','postgresql','sqlite','redis','mongodb','mariadb'].includes(system)
         || service !== undefined && (typeof service !== 'string' || !/^[A-Za-z][A-Za-z0-9_.-]{0,99}$/.test(service))) return errorResponse(res, 400, 'Invalid database or service filter');
       const end = new Date(), start = new Date(end.getTime() - hours * 3600000);
-      let query = supabase.from('monitoring_spans').select('started_at,duration_ms,span_error')
+      let query = supabase.from('monitoring_spans').select('project_id,started_at,duration_ms,span_error,trace_id,span_id,parent_span_id,span_kind,service_name,environment,db_system,db_operation,db_namespace,db_collection,db_layer,operation_status')
         .eq('project_id', req.params.id).eq('span_kind', 'CLIENT').not('db_system', 'is', null)
         .gte('started_at', start.toISOString()).lte('started_at', end.toISOString());
       if (system) query = query.eq('db_system', system);
       if (service) query = query.eq('service_name', service);
+      if (environment) query = query.eq('environment', environment);
       // 1000 is also Supabase's default response cap. Never claim completeness at the cap.
       const { data, error } = await query.order('started_at', { ascending: false }).limit(1000);
       if (error) throw error;
       const rows = data || [], { aggregateDatabase } = require('./database-insights.cjs');
+      const report = require('./database-insights.cjs').databaseReport(rows,threshold);
       const buckets = new Map();
-      for (const row of rows) {
+      for (const row of report.physical) {
         const at = new Date(Math.floor(Date.parse(row.started_at) / 3600000) * 3600000).toISOString();
         if (!buckets.has(at)) buckets.set(at, []);
         buckets.get(at).push(row);
       }
-      return res.json({ ...aggregateDatabase(rows, threshold), start: start.toISOString(), end: end.toISOString(),
+      return res.json({ ...report, physical: undefined, start: start.toISOString(), end: end.toISOString(),
         threshold_ms: threshold, possibly_truncated: rows.length >= 1000, limit: 1000,
         scope: 'Newest up to 1000 stored database operations in the selected range; sampling and retention may omit operations. Unflagged outcomes are unknown. Recorded error rate is a lower bound.',
         trends: [...buckets].sort(([a],[b]) => a.localeCompare(b)).map(([at, values]) => ({ at, ...aggregateDatabase(values, threshold) })) });
@@ -194,7 +198,7 @@ function createManagementRouter({ supabase, resolveUserId, advancedTraces = proc
       if (trace !== undefined && (!advancedTraces || typeof trace !== 'string' || !/^[0-9a-f]{32}$/.test(trace) || /^0+$/.test(trace))) return errorResponse(res, 400, 'Valid trace_id requires advanced tracing');
       let query = supabase.from('monitoring_spans')
         .select('id,received_at,started_at,service_name,trace_id,span_id,http_method,http_route,http_status,duration_ms,span_error'
-          + (advancedTraces ? ',parent_span_id,span_kind,span_name,environment,service_version,db_system,db_operation,error_type' : ''))
+          + (advancedTraces ? ',parent_span_id,span_kind,span_name,environment,service_version,db_system,db_operation,error_type,db_namespace,db_collection,db_layer,operation_status' : ''))
         .eq('project_id', req.params.id);
       if (trace) query = query.eq('trace_id', trace);
       else if (advancedTraces) query = query.eq('span_kind', 'SERVER');
@@ -222,7 +226,7 @@ function createOtlpIngestRouter({ supabase, advancedTraces = process.env.MONITOR
         .select('id,project_id').eq('key_hash', hashKey(secret)).is('revoked_at', null).maybeSingle();
       if (keyError) throw keyError;
       if (!key) return errorResponse(res, 401, 'Invalid project ingestion key');
-      const spans = (advancedTraces && advancedIngest ? parseAdvancedSpans : parseOtlpHttpSpans)(req.body, key.project_id);
+      const spans = (advancedTraces && advancedIngest ? parseAdvancedSpans : parseOtlpHttpSpans)(req.body, key.project_id, Date.now(), {allowDatabaseNames: process.env.MONITORING_DATABASE_NAMES_ENABLED === 'true'});
       // Revalidate the key, enforce quota, persist spans, and update project status
       // in one transaction. Client-supplied project IDs are never trusted.
       const { data, error } = await supabase.rpc(advancedTraces && advancedIngest ? 'monitoring_ingest_spans_v2' : 'monitoring_ingest_spans', {

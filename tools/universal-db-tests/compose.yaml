@@ -1,0 +1,19 @@
+services:
+  mongodb:
+    image: mongo:7
+    ports: ['127.0.0.1:27018:27017']
+  mysql:
+    image: mysql:8.4
+    environment: {MYSQL_ROOT_PASSWORD: local-test-only, MYSQL_DATABASE: monitoring_test}
+    ports: ['127.0.0.1:3307:3306']
+  postgres:
+    image: postgres:17
+    environment: {POSTGRES_PASSWORD: local-test-only, POSTGRES_DB: monitoring_test}
+    ports: ['127.0.0.1:5433:5432']
+  mariadb:
+    image: mariadb:11
+    environment: {MARIADB_ROOT_PASSWORD: local-test-only, MARIADB_DATABASE: monitoring_test}
+    ports: ['127.0.0.1:3308:3306']
+  redis:
+    image: redis:7
+    ports: ['127.0.0.1:6380:6379']
