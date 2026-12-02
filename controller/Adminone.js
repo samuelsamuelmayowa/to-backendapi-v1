@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Quiz = require("../model/quiz.js");
+const { applySplunkAdminQuizCorrections } = require("../services/splunkAdminQuizCorrections");
 
 const MONGO_URI = "mongodb+srv://fpasamuelmayowa51:5iX35jgh9yB9P6Im@cluster0.unk3ntp.mongodb.net/datausers"; // Change to your DB URI
 
@@ -1846,7 +1847,7 @@ async function seed() {
     await mongoose.connect(MONGO_URI);
     console.log("Connected to DB ✅");
     await Quiz.Quiz.deleteMany({ title: "T.O Analytics Splunk Admin Exam Quiz" });
-    await Quiz.Quiz.create(splunkAdminQuiz);
+    await Quiz.Quiz.create(applySplunkAdminQuizCorrections(splunkAdminQuiz));
     console.log("T.O Analytics Splunk Admin Exam Quiz🚀 inserted!");
     process.exit(0);
   } catch (err) {

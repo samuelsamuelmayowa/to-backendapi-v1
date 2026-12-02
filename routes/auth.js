@@ -10,6 +10,7 @@ const User = require('../model/user')
 const Middleware = require('../middleware/is-auth')
 const QuizResult = require('../model/quiz.js')
 const Quiz = require("../model/quiz.js");
+const { applySplunkAdminQuizCorrections } = require("../services/splunkAdminQuizCorrections");
 const logger = require("../logger");
 const { requireTrustedOrigin, requireSession, requireAdminSession } = require("../middleware/sessionCookie");
 const { checkQuizAccess, quizIdForTitle } = require("../services/studentAccess");
@@ -115,7 +116,7 @@ router.get("/quiz/:name", requireTrustedOrigin, requireSession, async (req, res)
       return res.status(403).json({ message: "This quiz has not been assigned to your account." });
     }
     res.set("Cache-Control", "no-store");
-    res.json(quiz);
+    res.json(applySplunkAdminQuizCorrections(quiz));
   } catch (err) {
     if (err.statusCode) return res.status(err.statusCode).json({ message: err.message });
     res.status(500).json({ message: err.message });
