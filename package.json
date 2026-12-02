@@ -5,7 +5,7 @@
   "main": "api/index.js",
   "scripts": {
     "start:linux-runner": "node linux-runner/server.js",
-    "test:linux-lab": "node --test tests/linuxLab.test.js",
+    "test:linux-lab": "node --test tests/linuxLab.test.js tests/linuxWorkspace.test.js",
     "check:backend": "node scripts/checkBackend.js",
     "test:backend": "node scripts/runBackendTests.js",
     "check:monitoring-env": "node scripts/checkMonitoringEnvironment.js",

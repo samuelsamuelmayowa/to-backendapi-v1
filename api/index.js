@@ -53,6 +53,7 @@ app.use('/otlp', monitoringRoutes.ingestion);
 // Management has its own small body limit; other services keep their existing parser.
 app.use('/api/monitoring', express.json({ limit: '16kb' }), (error, req, res, next) => monitoringError(error, req, res, next));
 
+app.use('/api/linux-lab', express.json({ limit: '1mb' })); // File editor; unrelated routes keep their existing limit.
 app.use(bodyParser.json()); // application/json
 var cookieParser = require("cookie-parser");
 const path = require("path");

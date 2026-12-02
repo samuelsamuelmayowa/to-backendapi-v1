@@ -40,7 +40,7 @@ test('API ignores browser-supplied owner IDs and requires authentication', async
   app.use('/api/linux-lab', createLinuxLabRouter({
     authenticate(req, res, next) { if (req.headers.authorization !== 'Bearer test') return res.sendStatus(401); req.linuxStudent = { ownerId: 'trusted-student' }; next(); },
     limiter(req, res, next) { next(); },
-    client: { configured: () => true, connect: async owner => { calls.push(owner); return { id }; }, files: async (owner, path) => { calls.push(owner); return { path }; }, stop: async owner => { calls.push(owner); return { stopped: true }; } }
+    service: { open: async owner => { calls.push(owner); return { id }; }, files: async (owner, path) => { calls.push(owner); return { path }; } }
   }));
   const server = http.createServer(app), base = await listen(server);
   try {

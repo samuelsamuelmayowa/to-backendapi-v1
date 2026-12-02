@@ -1,5 +1,10 @@
 # Online Linux terminal setup
 
+> This is the previous, optional external-runner design. The active Linux Lab now
+> uses the simulator and `linux_workspaces` collection in the existing backend.
+> None of the host, purchase, quota or runner configuration below is required for
+> that simulator. The normal `npm start` does not start this runner.
+
 The application code is prepared locally. No service, domain, VM, disk or Render
 environment has been created or changed. Deployment needs the owner's permission.
 
