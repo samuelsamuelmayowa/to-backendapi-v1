@@ -87,6 +87,7 @@ app.use("/api/orientation-feedback", orientationFeedbackRouter);
 app.use("/api/splunk-lab", splunkLabRoutes);
 app.use("/api/splunk-alerts", require("../routes/splunkAlerts"));
 app.use("/api/market-data", marketDataRoutes);
+app.use('/api/linux-lab', require('../routes/linuxLab').createLinuxLabRouter());
 // app.use("/api/jobs", jobsRoutes);
 app.use(
   "/api/jobs",

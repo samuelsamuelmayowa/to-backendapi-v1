@@ -1,0 +1,19 @@
+[Unit]
+Description=T.O. Analytics isolated Linux workspace runner
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/to-backendapi-v1
+EnvironmentFile=/etc/to-linux-runner.env
+ExecStart=/usr/bin/node linux-runner/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 TERM=xterm-256color
+RUN apt-get update && apt-get install -y --no-install-recommends bash coreutils grep findutils tar gzip nano curl procps iproute2 python3 ca-certificates tmux \
+    && rm -rf /var/lib/apt/lists/* \
+    && (getent passwd 1000 && userdel -r ubuntu || true) \
+    && useradd -m -u 1000 -s /bin/bash student
+RUN printf '\nexport PS1="\\[\\e[35m\\]student@linux:\\w\\[\\e[0m\\]\\$ "\n' >> /home/student/.bashrc \
+    && chown -R 1000:1000 /home/student
+USER 1000:1000
+WORKDIR /home/student
+CMD ["sleep", "infinity"]

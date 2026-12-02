@@ -5,6 +5,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const files = ['api/index.js','routes/monitoring.js','monitoring-api.cjs','otlp-parser.cjs','advanced-otlp-parser.cjs',
   'services/database.js','routes/auth.js','middleware/requestCookies.js','middleware/sessionCookie.js',
+  'routes/linuxLab.js','services/linuxLabClient.js','linux-runner/server.js','linux-runner/docker.js','linux-runner/workspaces.js','linux-runner/storage.js',
   'middleware/verifyGoogleMobile.js','config/supabaseAdmin.js','firebase.js',
   'scripts/checkMonitoringEnvironment.js','scripts/checkMonitoringSchema.js','scripts/runBackendTests.js'];
 for(const file of files) {
