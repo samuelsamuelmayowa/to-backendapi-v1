@@ -16,7 +16,7 @@
     "test:monitoring-exporter": "node --test tests/monitoringExporter.test.js",
     "test:monitoring-correlation": "node --test tools/monitoring-db-tests/correlation.test.cjs",
     "start": "node api/index.js",
-    "seed:splunk": "node scripts/seedSplunkCases.js",  
+    "seed:splunk": "node scripts/seedSplunkCases.js",
     "import:splunk-tutorial": "node scripts/importSplunkTutorial.js",
     "verify:splunk-tutorial": "node scripts/verifySplunkTutorial.js",
     "profile:splunk-search": "node scripts/profileSplunkSearch.js",
@@ -35,7 +35,8 @@
     "sync:advanced-lab": "node scripts/syncAdvancedLab.js",
     "test:advanced-lab": "node --test tests/advancedPractice.test.js",
     "dev": "nodemon api/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:linux-course": "node --test tests/linuxCourse.test.js"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,62 @@
+{
+  "1": [
+    "It manages hardware and provides services for applications.",
+    "Linux packaged with tools and software management.",
+    "On the remote server in the current directory, unless a different path is supplied.",
+    "pwd",
+    "The current user’s home directory.",
+    "Absolute, because it begins with /.",
+    "ls -la",
+    "Press q.",
+    "mkdir -p ~/practice",
+    "Linux filenames are case-sensitive."
+  ],
+  "2": [
+    "Updates its timestamps without clearing its contents.",
+    "nano filename",
+    "> creates or truncates; >> creates or appends.",
+    "cp leaves the source at its original path; mv relocates or renames it.",
+    "Press q.",
+    "grep -n ERROR app.log",
+    "One command’s standard output to the next command’s standard input.",
+    "find ~ -type f -name \"*.log\"",
+    "Lists the contents of a gzip-compressed tar archive.",
+    "To verify the backup can recover the expected files and contents."
+  ],
+  "3": [
+    "id",
+    "Runs a permitted command as another user, normally root.",
+    "Owner read/write, group read, others no permissions.",
+    "Permission to traverse or search that directory.",
+    "It grants everyone write and execute access instead of fixing the specific access need.",
+    "chmod 600 secret.txt",
+    "chown",
+    "-a appends memberships, avoiding replacement of existing supplementary groups.",
+    "sudo -u labreader cat report.txt",
+    "Traversal permissions on its parent directories, plus identity, group membership and any ACLs."
+  ],
+  "4": [
+    "A process identifier.",
+    "Starts it as a background job.",
+    "The PID of the most recent background command.",
+    "TERM (SIGTERM).",
+    "update refreshes package metadata; install adds packages.",
+    "start runs now; enable configures startup at boot.",
+    "sudo journalctl -u nginx -n 20 --no-pager",
+    "127.0.0.1 for IPv4 loopback.",
+    "ss -ltn or sudo ss -ltnp",
+    "df -h"
+  ],
+  "5": [
+    "The interpreter used when the script is executed directly.",
+    "name=alex, without spaces around =.",
+    "To preserve the expanded path as one argument and avoid word splitting and glob expansion.",
+    "Captures the output of date.",
+    "0",
+    "bash -n script.sh",
+    "chmod u+x script.sh",
+    "Every five minutes.",
+    "Cron has a limited environment and may not use the working directory or PATH you expect.",
+    "A new report and cron log entry created at the scheduled time without a manual run."
+  ]
+}

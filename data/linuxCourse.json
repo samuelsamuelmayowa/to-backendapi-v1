@@ -1,0 +1,2513 @@
+{
+  "id": "linux",
+  "title": "Linux Foundations",
+  "description": "Five weeks of hands-on Linux for beginners using Ubuntu Server 24.04 LTS.",
+  "weeks": [
+    {
+      "number": 1,
+      "title": "Your first Linux server",
+      "outcome": "Connect to a server and build your own working folder.",
+      "overview": [
+        "Connect to a server and build your own working folder.",
+        "Prerequisite: You can sign in to your assigned VM.",
+        "Practice rhythm: 15 minutes recap, 35 minutes concepts and demonstration, 10 minutes break, 85 minutes labs and practice, 20 minutes quiz, 15 minutes review.",
+        "What to submit",
+        "Four lab checkpoints, the weekly independent assignment, and the ten-question quiz. For each checkpoint, include a short sentence explaining the result.",
+        "Independent assignment",
+        "Create ~/to-linux/week1/homework. Create a text file with your name and one Linux use case. Copy it, rename the copy, and show both files with ls -l. Submit two screenshots and the text file.",
+        "Reflection: Which command helped most? What failed? What did you change? How did you prove the correction worked?",
+        ""
+      ],
+      "labs": [
+        {
+          "id": "1.1",
+          "title": "1.1 Identify your server",
+          "content": [
+            "Run after SSH login. Record your assigned username and server address privately.",
+            "Commands",
+            "whoami",
+            "hostname",
+            "pwd",
+            "cat /etc/os-release",
+            "",
+            "Expected result and evidence",
+            "Your own account, assigned hostname, home path and Ubuntu release appear. Screenshot these four results.",
+            "Troubleshooting",
+            "If SSH times out, check VPN and address. If authentication fails, verify the assigned account. Use the console with instructor help.",
+            ""
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "1.2 Build the course folders",
+          "content": [
+            "mkdir makes directories. -p also creates missing parents.",
+            "Commands",
+            "mkdir -p ~/to-linux/week1 ~/to-linux/evidence",
+            "cd ~/to-linux/week1",
+            "pwd",
+            "touch hello.txt",
+            "ls -l",
+            "",
+            "Expected result and evidence",
+            "The path ends in /to-linux/week1. hello.txt exists and initially has size 0.",
+            "Troubleshooting",
+            "No such file or directory: rerun mkdir -p, then cd. Check spelling and letter case.",
+            ""
+          ]
+        },
+        {
+          "id": "1.3",
+          "title": "1.3 Write your first file",
+          "content": [
+            "printf writes text. > creates or replaces a file. Quotes keep words together.",
+            "Commands",
+            "printf \"My first Linux lab\\n\" > hello.txt",
+            "cat hello.txt",
+            "cp hello.txt hello-copy.txt",
+            "mv hello-copy.txt welcome.txt",
+            "ls -l",
+            "",
+            "Expected result and evidence",
+            "cat prints My first Linux lab. Both hello.txt and welcome.txt exist with the same text.",
+            "Troubleshooting",
+            "Run pwd. The file may have been created in another directory. Do not add sudo to fix a wrong path.",
+            ""
+          ]
+        },
+        {
+          "id": "1.4",
+          "title": "1.4 Prove you can navigate",
+          "content": [
+            "Change location, return and save a small evidence file.",
+            "Commands",
+            "cd /etc",
+            "pwd",
+            "cd ~/to-linux/week1",
+            "pwd > ../evidence/week1-path.txt",
+            "cat ../evidence/week1-path.txt",
+            "",
+            "Expected result and evidence",
+            "The evidence file contains your full week1 directory path. Submit it with a screenshot of ls -l.",
+            "Troubleshooting",
+            ".. means the parent of week1, so ../evidence is inside ~/to-linux.",
+            ""
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "What does an operating system do?"
+        },
+        {
+          "id": 2,
+          "prompt": "What is an Ubuntu distribution?"
+        },
+        {
+          "id": 3,
+          "prompt": "After SSH login, where does touch create a file?"
+        },
+        {
+          "id": 4,
+          "prompt": "Which command prints your current directory?"
+        },
+        {
+          "id": 5,
+          "prompt": "What does ~ represent?"
+        },
+        {
+          "id": 6,
+          "prompt": "Is /etc an absolute or relative path?"
+        },
+        {
+          "id": 7,
+          "prompt": "How do you list hidden files with details?"
+        },
+        {
+          "id": 8,
+          "prompt": "How do you leave man?"
+        },
+        {
+          "id": 9,
+          "prompt": "Create a folder named practice in your home directory."
+        },
+        {
+          "id": 10,
+          "prompt": "Why might cd Week1 fail when week1 exists?"
+        }
+      ],
+      "slides": [
+        {
+          "number": 1,
+          "title": "T.O ANALYTICS",
+          "paragraphs": [
+            "LINUX",
+            "WEEK 1",
+            "Your first Linux server",
+            "Oluwatomide Olulana",
+            "T.O. Analytics",
+            "LINUX FOUNDATIONS"
+          ]
+        },
+        {
+          "number": 2,
+          "title": "This week’s practical outcome",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "02",
+            "Connect to a server and build your own working folder.",
+            "15 min recap and check-in",
+            "35 min concepts and demonstration",
+            "10 min break",
+            "85 min guided lab and independent practice",
+            "20 min quiz",
+            "15 min review and homework"
+          ]
+        },
+        {
+          "number": 3,
+          "title": "What Linux does",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "03",
+            "Linux manages hardware and runs applications. A distribution adds tools and software packaging. Ubuntu Server is the distribution used in this course."
+          ]
+        },
+        {
+          "number": 4,
+          "title": "Where Linux appears",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "04",
+            "Web servers, cloud systems and security tools often run on Linux. Splunk engineers use Linux to inspect files, permissions, processes and logs."
+          ]
+        },
+        {
+          "number": 5,
+          "title": "Your laptop and your server",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "05",
+            "Your laptop runs the terminal application. SSH carries commands to the server. Files created after you connect live on the server."
+          ]
+        },
+        {
+          "number": 6,
+          "title": "The lab environment",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "06",
+            "One dedicated Ubuntu Server 24.04 LTS VM per learner. Suggested lab allocation: 2 virtual CPUs, 4 GB RAM and 25 GB disk. Use a private network or approved VPN."
+          ]
+        },
+        {
+          "number": 7,
+          "title": "The first SSH connection",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "07",
+            "Replace student and SERVER_IP with your assigned details. Verify the host fingerprint with your instructor before accepting it. Password typing shows no characters.",
+            "ssh student@SERVER_IP"
+          ]
+        },
+        {
+          "number": 8,
+          "title": "Reading the prompt",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "08",
+            "student@linux01:~$ shows the user, server and current directory. The tilde means your home folder. Type commands after the prompt, without copying the dollar sign."
+          ]
+        },
+        {
+          "number": 9,
+          "title": "Command structure",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "09",
+            "A command names an action. Options change its behavior. Arguments identify its targets. Here, -l requests details and /etc is the target folder.",
+            "ls -l /etc"
+          ]
+        },
+        {
+          "number": 10,
+          "title": "Who and where you are",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "10",
+            "whoami prints your account. hostname prints the server name. pwd prints the full path of your current directory.",
+            "whoami",
+            "hostname",
+            "pwd",
+            "cat /etc/os-release"
+          ]
+        },
+        {
+          "number": 11,
+          "title": "The Linux directory tree",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "11",
+            "/ is the filesystem root. /home holds user homes. /etc holds configuration. /var/log holds many logs. /tmp holds temporary files. /root is the root user’s home."
+          ]
+        },
+        {
+          "number": 12,
+          "title": "Moving around",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "12",
+            "An absolute path begins with /. A relative path starts at your current directory. Two dots mean the parent directory. Linux filenames are case-sensitive.",
+            "cd /var/log",
+            "pwd",
+            "cd ..",
+            "pwd",
+            "cd ~"
+          ]
+        },
+        {
+          "number": 13,
+          "title": "Listing and getting help",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "13",
+            "ls -la includes hidden names and details. man opens a manual: use arrows to scroll and q to leave. Tab completes names. Up recalls a previous command.",
+            "ls -la",
+            "man ls",
+            "ls --help"
+          ]
+        },
+        {
+          "number": 14,
+          "title": "A safe practice area",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "14",
+            "Work inside ~/to-linux. Confirm pwd before changing files. Ctrl+C stops a foreground command. exit ends your SSH session. Use sudo only when the lab asks for it."
+          ]
+        },
+        {
+          "number": 15,
+          "title": "Server lab",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "15",
+            "1.1 Identify your server",
+            "1.2 Build the course folders",
+            "1.3 Write your first file",
+            "1.4 Prove you can navigate",
+            "Open the matching week in the Lab Slides and Student Workbook."
+          ]
+        },
+        {
+          "number": 16,
+          "title": "Week 1 quiz · Questions 1 and 2",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "16",
+            "1. What does an operating system do?",
+            "2. What is an Ubuntu distribution?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 17,
+          "title": "Week 1 quiz · Questions 3 and 4",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "17",
+            "3. After SSH login, where does touch create a file?",
+            "4. Which command prints your current directory?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 18,
+          "title": "Week 1 quiz · Questions 5 and 6",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "18",
+            "5. What does ~ represent?",
+            "6. Is /etc an absolute or relative path?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 19,
+          "title": "Week 1 quiz · Questions 7 and 8",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "19",
+            "7. How do you list hidden files with details?",
+            "8. How do you leave man?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 20,
+          "title": "Week 1 quiz · Questions 9 and 10",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "20",
+            "9. Create a folder named practice in your home directory.",
+            "10. Why might cd Week1 fail when week1 exists?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 21,
+          "title": "Independent practice",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "21",
+            "Create ~/to-linux/week1/homework. Create a text file with your name and one Linux use case. Copy it, rename the copy, and show both files with ls -l. Submit two screenshots and the text file."
+          ]
+        }
+      ],
+      "deck": "TO_Analytics_Linux_Week_1.pptx"
+    },
+    {
+      "number": 2,
+      "title": "Files and useful text commands",
+      "outcome": "Create, edit, search, archive and restore files.",
+      "overview": [
+        "Create, edit, search, archive and restore files.",
+        "Prerequisite: Complete the earlier weeks on the same VM. Keep your ~/to-linux folder.",
+        "Practice rhythm: 15 minutes recap, 35 minutes concepts and demonstration, 10 minutes break, 85 minutes labs and practice, 20 minutes quiz, 15 minutes review.",
+        "What to submit",
+        "Four lab checkpoints, the weekly independent assignment, and the ten-question quiz. For each checkpoint, include a short sentence explaining the result.",
+        "Independent assignment",
+        "Create a six-line events.log with three FAIL events. Save only FAIL events to failed.txt. Archive the homework folder, restore it elsewhere, and prove the restored log matches with diff.",
+        "Reflection: Which command helped most? What failed? What did you change? How did you prove the correction worked?",
+        ""
+      ],
+      "labs": [
+        {
+          "id": "2.1",
+          "title": "2.1 Create a sample log",
+          "content": [
+            "Make a new workspace. These invented events give everyone predictable results.",
+            "Commands",
+            "mkdir -p ~/to-linux/week2",
+            "cd ~/to-linux/week2",
+            "printf \"INFO started\\nERROR login\\nINFO ready\\nWARNING disk\\nERROR timeout\\n\" > app.log",
+            "cat -n app.log",
+            "",
+            "Expected result and evidence",
+            "Five numbered lines appear, including two ERROR events. Screenshot the numbered output.",
+            "Troubleshooting",
+            "If everything appears on one line, check the backslash-n sequences inside the double quotes.",
+            ""
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "2.2 Search and save evidence",
+          "content": [
+            "Filter the log and count matching lines.",
+            "Commands",
+            "grep -n ERROR app.log",
+            "grep ERROR app.log > errors.txt",
+            "wc -l errors.txt",
+            "find ~/to-linux/week2 -type f -name \"*.txt\"",
+            "",
+            "Expected result and evidence",
+            "ERROR appears on lines 2 and 5. wc reports 2 lines in errors.txt. find locates errors.txt.",
+            "Troubleshooting",
+            "grep is case-sensitive unless you add -i. Run the commands from week2.",
+            ""
+          ]
+        },
+        {
+          "id": "2.3",
+          "title": "2.3 Edit and append",
+          "content": [
+            "Open a new file and type: Reviewed the sample log. Save it and exit nano. Then run the remaining commands.",
+            "Commands",
+            "nano review.txt",
+            "printf \"Follow up on timeout\\n\" >> review.txt",
+            "cat review.txt",
+            "cp -i review.txt review-copy.txt",
+            "mv -i review-copy.txt final-review.txt",
+            "",
+            "Expected result and evidence",
+            "review.txt contains both lines, and final-review.txt is a copy with the same contents.",
+            "Troubleshooting",
+            "In nano use Ctrl+O, Enter, then Ctrl+X. If the first line vanished, you used > instead of >>.",
+            ""
+          ]
+        },
+        {
+          "id": "2.4",
+          "title": "2.4 Back up and restore",
+          "content": [
+            "Run from week2. The archive sits in the parent folder, outside the source tree.",
+            "Commands",
+            "cd ~/to-linux",
+            "tar -czf week2-backup.tar.gz week2",
+            "tar -tzf week2-backup.tar.gz",
+            "mkdir -p restore2",
+            "tar -xzf week2-backup.tar.gz -C restore2",
+            "diff week2/app.log restore2/week2/app.log",
+            "",
+            "Expected result and evidence",
+            "The archive lists week2 files. diff produces no output for identical files. Screenshot the listing and comparison.",
+            "Troubleshooting",
+            "Use a fresh restore2 folder for the first run. If tar cannot open the archive, run pwd and ls to check its location.",
+            ""
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "What does touch do to an existing file?"
+        },
+        {
+          "id": 2,
+          "prompt": "Which command edits a text file interactively?"
+        },
+        {
+          "id": 3,
+          "prompt": "How do > and >> differ?"
+        },
+        {
+          "id": 4,
+          "prompt": "What does cp preserve that mv does not?"
+        },
+        {
+          "id": 5,
+          "prompt": "How do you leave less?"
+        },
+        {
+          "id": 6,
+          "prompt": "Find ERROR with line numbers in app.log."
+        },
+        {
+          "id": 7,
+          "prompt": "What does a pipe connect?"
+        },
+        {
+          "id": 8,
+          "prompt": "Find .log files below your home folder."
+        },
+        {
+          "id": 9,
+          "prompt": "What does tar -tzf backup.tar.gz do?"
+        },
+        {
+          "id": 10,
+          "prompt": "Why test a restore?"
+        }
+      ],
+      "slides": [
+        {
+          "number": 1,
+          "title": "T.O ANALYTICS",
+          "paragraphs": [
+            "LINUX",
+            "WEEK 2",
+            "Files and useful text commands",
+            "Oluwatomide Olulana",
+            "T.O. Analytics",
+            "LINUX FOUNDATIONS"
+          ]
+        },
+        {
+          "number": 2,
+          "title": "This week’s practical outcome",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "02",
+            "Create, edit, search, archive and restore files.",
+            "15 min recap and check-in",
+            "35 min concepts and demonstration",
+            "10 min break",
+            "85 min guided lab and independent practice",
+            "20 min quiz",
+            "15 min review and homework"
+          ]
+        },
+        {
+          "number": 3,
+          "title": "Files and directories",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "03",
+            "A file stores data. A directory maps names to files and other directories. Linux does not require filename extensions, but .txt, .log and .sh help humans recognize content."
+          ]
+        },
+        {
+          "number": 4,
+          "title": "Creating and editing text",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "04",
+            "touch creates an empty file or updates its timestamp. nano edits text. In nano, Ctrl+O saves, Enter confirms the name, and Ctrl+X exits.",
+            "nano ~/to-linux/week1/hello.txt"
+          ]
+        },
+        {
+          "number": 5,
+          "title": "Copying and moving",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "05",
+            "cp leaves the original in place. mv renames a file or moves it. Quote paths containing spaces. Use -i to ask before overwriting.",
+            "cp -i hello.txt backup.txt",
+            "mv -i backup.txt renamed.txt"
+          ]
+        },
+        {
+          "number": 6,
+          "title": "Deletion is immediate",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "06",
+            "rm normally has no recycle bin. Practice only on disposable lab files. rmdir removes an empty directory. Inspect the exact path first.",
+            "touch disposable.txt",
+            "ls -l disposable.txt",
+            "rm -i disposable.txt"
+          ]
+        },
+        {
+          "number": 7,
+          "title": "Reading large files",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "07",
+            "cat prints a whole file. less lets you page through it. head shows its beginning. tail shows its end. Leave less with q.",
+            "head -n 2 app.log",
+            "tail -n 2 app.log",
+            "less app.log"
+          ]
+        },
+        {
+          "number": 8,
+          "title": "Saving output",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "08",
+            "> replaces a file. >> appends to it. Review the target before pressing Enter. Standard output is the normal result. Standard error reports problems.",
+            "printf \"first\\n\" > demo.txt",
+            "printf \"second\\n\" >> demo.txt",
+            "cat demo.txt"
+          ]
+        },
+        {
+          "number": 9,
+          "title": "Finding matching text",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "09",
+            "grep searches file contents. -n includes line numbers. -i ignores case. No matching lines normally produces no output and exit status 1.",
+            "grep -n ERROR app.log",
+            "grep -i warning app.log"
+          ]
+        },
+        {
+          "number": 10,
+          "title": "Pipes and counts",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "10",
+            "A pipe passes standard output to another command. wc -l counts newline characters. Each sample event in this lab occupies one line.",
+            "grep ERROR app.log | wc -l"
+          ]
+        },
+        {
+          "number": 11,
+          "title": "Finding files",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "11",
+            "find searches paths. Quote the wildcard so find, rather than your shell, interprets it. -type f restricts results to regular files.",
+            "find ~/to-linux -type f -name \"*.txt\""
+          ]
+        },
+        {
+          "number": 12,
+          "title": "Archives and restore",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "12",
+            "tar groups files. gzip compression gives a .tar.gz archive. -c creates, -t lists, -x extracts, -z compresses or decompresses, and -f identifies the archive."
+          ]
+        },
+        {
+          "number": 13,
+          "title": "A backup needs a restore test",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "13",
+            "Store the archive outside the source folder. List its contents before extraction. Restore into an empty practice directory, then compare a restored file with its source."
+          ]
+        },
+        {
+          "number": 14,
+          "title": "Server lab",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "14",
+            "2.1 Create a sample log",
+            "2.2 Search and save evidence",
+            "2.3 Edit and append",
+            "2.4 Back up and restore",
+            "Open the matching week in the Lab Slides and Student Workbook."
+          ]
+        },
+        {
+          "number": 15,
+          "title": "Week 2 quiz · Questions 1 and 2",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "15",
+            "1. What does touch do to an existing file?",
+            "2. Which command edits a text file interactively?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 16,
+          "title": "Week 2 quiz · Questions 3 and 4",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "16",
+            "3. How do > and >> differ?",
+            "4. What does cp preserve that mv does not?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 17,
+          "title": "Week 2 quiz · Questions 5 and 6",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "17",
+            "5. How do you leave less?",
+            "6. Find ERROR with line numbers in app.log.",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 18,
+          "title": "Week 2 quiz · Questions 7 and 8",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "18",
+            "7. What does a pipe connect?",
+            "8. Find .log files below your home folder.",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 19,
+          "title": "Week 2 quiz · Questions 9 and 10",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "19",
+            "9. What does tar -tzf backup.tar.gz do?",
+            "10. Why test a restore?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 20,
+          "title": "Independent practice",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "20",
+            "Create a six-line events.log with three FAIL events. Save only FAIL events to failed.txt. Archive the homework folder, restore it elsewhere, and prove the restored log matches with diff."
+          ]
+        }
+      ],
+      "deck": "TO_Analytics_Linux_Week_2.pptx"
+    },
+    {
+      "number": 3,
+      "title": "Users and file permissions",
+      "outcome": "Create a lab account and control who can read a file.",
+      "overview": [
+        "Create a lab account and control who can read a file.",
+        "Prerequisite: Complete the earlier weeks on the same VM. Keep your ~/to-linux folder.",
+        "Practice rhythm: 15 minutes recap, 35 minutes concepts and demonstration, 10 minutes break, 85 minutes labs and practice, 20 minutes quiz, 15 minutes review.",
+        "What to submit",
+        "Four lab checkpoints, the weekly independent assignment, and the ten-question quiz. For each checkpoint, include a short sentence explaining the result.",
+        "Independent assignment",
+        "Create a root-owned lab report with group tolab and mode 640 under /tmp/to-linux-demo. Prove labreader can read it but cannot append to it. Explain every permission digit in three sentences.",
+        "Reflection: Which command helped most? What failed? What did you change? How did you prove the correction worked?",
+        ""
+      ],
+      "labs": [
+        {
+          "id": "3.1",
+          "title": "3.1 Protect a private file",
+          "content": [
+            "Return to your own account. These files do not need sudo.",
+            "Commands",
+            "mkdir -p ~/to-linux/week3/private",
+            "chmod 700 ~/to-linux/week3/private",
+            "printf \"practice only\\n\" > ~/to-linux/week3/private/secret.txt",
+            "chmod 600 ~/to-linux/week3/private/secret.txt",
+            "ls -ld ~/to-linux/week3/private",
+            "ls -l ~/to-linux/week3/private/secret.txt",
+            "",
+            "Expected result and evidence",
+            "Directory mode is drwx------ and file mode is -rw-------. Screenshot both lines.",
+            "Troubleshooting",
+            "If you accidentally created files using sudo, ask the instructor to restore ownership of only those lab files.",
+            ""
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "3.2 Create an account and team",
+          "content": [
+            "Use only your dedicated VM. If names already exist, inspect them with id/getent and reuse only instructor-approved lab objects.",
+            "Commands",
+            "sudo adduser labreader",
+            "sudo groupadd tolab",
+            "sudo usermod -aG tolab labreader",
+            "id labreader",
+            "",
+            "Expected result and evidence",
+            "id shows labreader and membership in tolab. Record the output, but never capture passwords.",
+            "Troubleshooting",
+            "If sudo is denied, your instructor must provide an authorized lab account. -aG appends membership rather than replacing supplementary groups.",
+            ""
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "3.3 Share one report",
+          "content": [
+            "Use a traversable lab directory outside your home so private home permissions do not block the test.",
+            "Commands",
+            "sudo mkdir -p /tmp/to-linux-demo",
+            "sudo chmod 755 /tmp/to-linux-demo",
+            "printf \"Team report\\n\" | sudo tee /tmp/to-linux-demo/report.txt",
+            "sudo chown root:tolab /tmp/to-linux-demo/report.txt",
+            "sudo chmod 640 /tmp/to-linux-demo/report.txt",
+            "sudo -u labreader cat /tmp/to-linux-demo/report.txt",
+            "",
+            "Expected result and evidence",
+            "The other account reads Team report through its group membership. Screenshot ls -l on the report and the successful cat.",
+            "Troubleshooting",
+            "Check id labreader and the group owner. sudo -u starts a new process with the account’s current groups.",
+            ""
+          ]
+        },
+        {
+          "id": "3.4",
+          "title": "3.4 Break and repair access",
+          "content": [
+            "Remove group read permission from this lab file, observe failure, then restore it.",
+            "Commands",
+            "sudo chmod 600 /tmp/to-linux-demo/report.txt",
+            "sudo -u labreader cat /tmp/to-linux-demo/report.txt",
+            "sudo chmod 640 /tmp/to-linux-demo/report.txt",
+            "sudo -u labreader cat /tmp/to-linux-demo/report.txt",
+            "",
+            "Expected result and evidence",
+            "The first cat fails with Permission denied. The second prints Team report. Submit before and after evidence.",
+            "Troubleshooting",
+            "If both succeed, verify the account with sudo -u labreader id. Do not run the read test as root.",
+            ""
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "Which command shows UID and groups?"
+        },
+        {
+          "id": 2,
+          "prompt": "What does sudo do?"
+        },
+        {
+          "id": 3,
+          "prompt": "Decode chmod 640."
+        },
+        {
+          "id": 4,
+          "prompt": "What does x mean on a directory?"
+        },
+        {
+          "id": 5,
+          "prompt": "Why is chmod 777 a poor default fix?"
+        },
+        {
+          "id": 6,
+          "prompt": "Make secret.txt readable and writable only by its owner."
+        },
+        {
+          "id": 7,
+          "prompt": "Which command changes ownership?"
+        },
+        {
+          "id": 8,
+          "prompt": "Why use usermod -aG rather than only -G?"
+        },
+        {
+          "id": 9,
+          "prompt": "Run cat report.txt as labreader."
+        },
+        {
+          "id": 10,
+          "prompt": "A readable file still gives Permission denied. What else should you inspect?"
+        }
+      ],
+      "slides": [
+        {
+          "number": 1,
+          "title": "T.O ANALYTICS",
+          "paragraphs": [
+            "LINUX",
+            "WEEK 3",
+            "Users and file permissions",
+            "Oluwatomide Olulana",
+            "T.O. Analytics",
+            "LINUX FOUNDATIONS"
+          ]
+        },
+        {
+          "number": 2,
+          "title": "This week’s practical outcome",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "02",
+            "Create a lab account and control who can read a file.",
+            "15 min recap and check-in",
+            "35 min concepts and demonstration",
+            "10 min break",
+            "85 min guided lab and independent practice",
+            "20 min quiz",
+            "15 min review and homework"
+          ]
+        },
+        {
+          "number": 3,
+          "title": "User identity",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "03",
+            "Each user has a numeric UID. A user belongs to a primary group and may belong to other groups. id shows these memberships.",
+            "id",
+            "groups"
+          ]
+        },
+        {
+          "number": 4,
+          "title": "Root and sudo",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "04",
+            "Root can administer the whole server. sudo runs an authorized command with elevated privileges. Use your normal account for files in your home directory.",
+            "sudo -v"
+          ]
+        },
+        {
+          "number": 5,
+          "title": "Understanding ls -l",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "05",
+            "In -rw-r-----, the first character describes the type. The next nine positions describe permissions for owner, group and others. The following columns name the owner and group."
+          ]
+        },
+        {
+          "number": 6,
+          "title": "Read, write and execute",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "06",
+            "For files: r reads contents, w changes contents, x allows execution. For directories: r lists names, w changes entries, and x allows traversal. Parent directories also affect access."
+          ]
+        },
+        {
+          "number": 7,
+          "title": "Numeric permissions",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "07",
+            "Read is 4, write is 2, execute is 1. Add them within each category. 640 means owner read/write, group read, others none. 700 makes a directory private to its owner."
+          ]
+        },
+        {
+          "number": 8,
+          "title": "Changing permissions",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "08",
+            "chmod changes permission bits. Symbolic form changes selected permissions. Numeric form sets all three basic categories.",
+            "chmod 640 report.txt",
+            "chmod u+x healthcheck.sh"
+          ]
+        },
+        {
+          "number": 9,
+          "title": "Changing ownership",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "09",
+            "chown changes owner or group. Changing file ownership normally requires sudo. Use exact paths and named lab files.",
+            "sudo chown root:root /tmp/to-linux-demo/report.txt"
+          ]
+        },
+        {
+          "number": 10,
+          "title": "Managing a lab account",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "10",
+            "adduser creates an account interactively on Ubuntu. The command asks for a password and optional profile information. Do not reuse a personal password.",
+            "sudo adduser labreader",
+            "id labreader"
+          ]
+        },
+        {
+          "number": 11,
+          "title": "Testing another user’s access",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "11",
+            "sudo -u runs one command as another user. A successful test matters more than guessing from the permission digits.",
+            "sudo -u labreader cat /tmp/to-linux-demo/report.txt"
+          ]
+        },
+        {
+          "number": 12,
+          "title": "Permission denied troubleshooting",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "12",
+            "Check your identity, the file owner, file mode and every parent directory. Avoid chmod 777. Grant the smallest access needed for the task."
+          ]
+        },
+        {
+          "number": 13,
+          "title": "Private and shared data",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "13",
+            "Keep personal files in a private directory. Use group access for team data. Changing a directory to 700 prevents other ordinary users from traversing it."
+          ]
+        },
+        {
+          "number": 14,
+          "title": "Server lab",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "14",
+            "3.1 Protect a private file",
+            "3.2 Create an account and team",
+            "3.3 Share one report",
+            "3.4 Break and repair access",
+            "Open the matching week in the Lab Slides and Student Workbook."
+          ]
+        },
+        {
+          "number": 15,
+          "title": "Week 3 quiz · Questions 1 and 2",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "15",
+            "1. Which command shows UID and groups?",
+            "2. What does sudo do?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 16,
+          "title": "Week 3 quiz · Questions 3 and 4",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "16",
+            "3. Decode chmod 640.",
+            "4. What does x mean on a directory?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 17,
+          "title": "Week 3 quiz · Questions 5 and 6",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "17",
+            "5. Why is chmod 777 a poor default fix?",
+            "6. Make secret.txt readable and writable only by its owner.",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 18,
+          "title": "Week 3 quiz · Questions 7 and 8",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "18",
+            "7. Which command changes ownership?",
+            "8. Why use usermod -aG rather than only -G?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 19,
+          "title": "Week 3 quiz · Questions 9 and 10",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "19",
+            "9. Run cat report.txt as labreader.",
+            "10. A readable file still gives Permission denied. What else should you inspect?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 20,
+          "title": "Independent practice",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "20",
+            "Create a root-owned lab report with group tolab and mode 640 under /tmp/to-linux-demo. Prove labreader can read it but cannot append to it. Explain every permission digit in three sentences."
+          ]
+        }
+      ],
+      "deck": "TO_Analytics_Linux_Week_3.pptx"
+    },
+    {
+      "number": 4,
+      "title": "Processes, services and networks",
+      "outcome": "Run a web service and diagnose a deliberate outage.",
+      "overview": [
+        "Run a web service and diagnose a deliberate outage.",
+        "Prerequisite: Complete the earlier weeks on the same VM. Keep your ~/to-linux folder.",
+        "Practice rhythm: 15 minutes recap, 35 minutes concepts and demonstration, 10 minutes break, 85 minutes labs and practice, 20 minutes quiz, 15 minutes review.",
+        "What to submit",
+        "Four lab checkpoints, the weekly independent assignment, and the ten-question quiz. For each checkpoint, include a short sentence explaining the result.",
+        "Independent assignment",
+        "Write a short incident report for the planned nginx outage: symptom, two checks, cause, corrective command and proof of recovery. Attach service, HTTP and disk evidence.",
+        "Reflection: Which command helped most? What failed? What did you change? How did you prove the correction worked?",
+        ""
+      ],
+      "labs": [
+        {
+          "id": "4.1",
+          "title": "4.1 Start and stop a process",
+          "content": [
+            "Use the same shell for all lines so lab_pid still contains the PID.",
+            "Commands",
+            "sleep 300 &",
+            "lab_pid=$!",
+            "ps -p \"$lab_pid\" -o pid,comm",
+            "kill \"$lab_pid\"",
+            "ps -p \"$lab_pid\" -o pid,comm",
+            "",
+            "Expected result and evidence",
+            "The first ps shows sleep. After termination, ps has no process row. A brief delay may be needed.",
+            "Troubleshooting",
+            "If the variable is empty or you reconnect, do not guess a PID. Start a fresh sleep and capture $! again.",
+            ""
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "4.2 Install a web service",
+          "content": [
+            "Requires your dedicated VM, sudo, repository access and an unused port 80.",
+            "Commands",
+            "sudo apt update",
+            "sudo apt install nginx curl",
+            "sudo systemctl enable --now nginx",
+            "systemctl is-active nginx",
+            "curl -I http://127.0.0.1",
+            "",
+            "Expected result and evidence",
+            "is-active prints active. curl normally shows HTTP/1.1 200 OK for the default page. Screenshot both.",
+            "Troubleshooting",
+            "If installation fails, inspect DNS and repository access. If nginx fails to start, inspect journalctl and ss for a port conflict.",
+            ""
+          ]
+        },
+        {
+          "id": "4.3",
+          "title": "4.3 Diagnose a planned outage",
+          "content": [
+            "Stop only nginx on your own lab VM, then test and recover.",
+            "Commands",
+            "sudo systemctl stop nginx",
+            "curl -I --max-time 5 http://127.0.0.1",
+            "systemctl is-active nginx",
+            "sudo journalctl -u nginx -n 15 --no-pager",
+            "sudo systemctl start nginx",
+            "curl -I http://127.0.0.1",
+            "",
+            "Expected result and evidence",
+            "curl fails while nginx is stopped, is-active prints inactive, and the final curl succeeds. Capture failure and recovery.",
+            "Troubleshooting",
+            "A different service may own port 80 if curl still succeeds. Inspect sudo ss -ltnp before changing anything else.",
+            ""
+          ]
+        },
+        {
+          "id": "4.4",
+          "title": "4.4 Collect a server baseline",
+          "content": [
+            "Run the checks and save the disk report. Do not create or resize swap in this beginner lab.",
+            "Commands",
+            "ip -br addr",
+            "ip route",
+            "sudo ss -ltnp",
+            "df -h > ~/to-linux/evidence/week4-disk.txt",
+            "free -h",
+            "swapon --show",
+            "",
+            "Expected result and evidence",
+            "You can identify the server address, default route if configured, port 80 listener and root filesystem usage. Swap output may be empty.",
+            "Troubleshooting",
+            "For remote HTTP tests, use the instructor-approved server IP and port rules. Keep SSH access open. Do not disable the firewall.",
+            ""
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "What is a PID?"
+        },
+        {
+          "id": 2,
+          "prompt": "What does & do after a command?"
+        },
+        {
+          "id": 3,
+          "prompt": "What does $! contain?"
+        },
+        {
+          "id": 4,
+          "prompt": "What is the default signal sent by kill?"
+        },
+        {
+          "id": 5,
+          "prompt": "How do apt update and apt install differ?"
+        },
+        {
+          "id": 6,
+          "prompt": "How do start and enable differ?"
+        },
+        {
+          "id": 7,
+          "prompt": "Show recent nginx journal messages."
+        },
+        {
+          "id": 8,
+          "prompt": "What address refers to the local machine?"
+        },
+        {
+          "id": 9,
+          "prompt": "Which command shows listening TCP ports?"
+        },
+        {
+          "id": 10,
+          "prompt": "Which command reports filesystem free space?"
+        }
+      ],
+      "slides": [
+        {
+          "number": 1,
+          "title": "T.O ANALYTICS",
+          "paragraphs": [
+            "LINUX",
+            "WEEK 4",
+            "Processes, services and networks",
+            "Oluwatomide Olulana",
+            "T.O. Analytics",
+            "LINUX FOUNDATIONS"
+          ]
+        },
+        {
+          "number": 2,
+          "title": "This week’s practical outcome",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "02",
+            "Run a web service and diagnose a deliberate outage.",
+            "15 min recap and check-in",
+            "35 min concepts and demonstration",
+            "10 min break",
+            "85 min guided lab and independent practice",
+            "20 min quiz",
+            "15 min review and homework"
+          ]
+        },
+        {
+          "number": 3,
+          "title": "A process is a running program",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "03",
+            "Each process has a PID. ps lists processes. top shows a changing view of resource usage. Press q to leave top.",
+            "ps -u \"$USER\"",
+            "top"
+          ]
+        },
+        {
+          "number": 4,
+          "title": "Foreground and background",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "04",
+            "A foreground command occupies the terminal. & starts a command in the background. $! holds the most recent background PID.",
+            "sleep 300 &",
+            "lab_pid=$!",
+            "ps -p \"$lab_pid\""
+          ]
+        },
+        {
+          "number": 5,
+          "title": "Stopping your own process",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "05",
+            "kill sends a signal. The default TERM signal asks a process to exit. Confirm the PID belongs to your lab process. Avoid kill -9 as a first step.",
+            "kill \"$lab_pid\"",
+            "ps -p \"$lab_pid\""
+          ]
+        },
+        {
+          "number": 6,
+          "title": "Packages on Ubuntu",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "06",
+            "apt update refreshes package metadata. apt install adds software and dependencies. It needs network access and sudo. Package names differ between distributions.",
+            "sudo apt update",
+            "sudo apt install nginx curl"
+          ]
+        },
+        {
+          "number": 7,
+          "title": "A service is managed software",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "07",
+            "systemd manages many background services. start runs a service now. enable arranges startup at boot. status shows its current state.",
+            "sudo systemctl enable --now nginx",
+            "systemctl status nginx --no-pager"
+          ]
+        },
+        {
+          "number": 8,
+          "title": "Logs explain failures",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "08",
+            "journalctl queries the system journal. -u selects a service. --since limits the time. Service logs may contain little output on a quiet system.",
+            "sudo journalctl -u nginx --since \"10 minutes ago\" --no-pager"
+          ]
+        },
+        {
+          "number": 9,
+          "title": "Addresses, routes and DNS",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "09",
+            "ip -br addr shows interface addresses. ip route shows paths to other networks. getent hosts resolves a name using the host’s configured lookup sources.",
+            "ip -br addr",
+            "ip route",
+            "getent hosts ubuntu.com"
+          ]
+        },
+        {
+          "number": 10,
+          "title": "Ports and listeners",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "10",
+            "An IP address identifies a network destination. A port identifies a service endpoint. ss -ltn lists listening TCP sockets. sudo adds process visibility with -p.",
+            "sudo ss -ltnp"
+          ]
+        },
+        {
+          "number": 11,
+          "title": "Testing a web server",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "11",
+            "curl -I requests response headers. 127.0.0.1 is this machine’s loopback address. A successful local check does not prove another computer can reach the service.",
+            "curl -I http://127.0.0.1"
+          ]
+        },
+        {
+          "number": 12,
+          "title": "Disk, memory and swap",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "12",
+            "df reports filesystem capacity. du reports space used under a path. free summarizes RAM. swapon --show lists configured active swap, which may be empty.",
+            "df -h",
+            "du -sh ~/to-linux",
+            "free -h",
+            "swapon --show"
+          ]
+        },
+        {
+          "number": 13,
+          "title": "A troubleshooting order",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "13",
+            "Identify the exact failure. Test locally, inspect service state, check the listening port, read logs, then check network rules. Change one thing and repeat the original test."
+          ]
+        },
+        {
+          "number": 14,
+          "title": "Server lab",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "14",
+            "4.1 Start and stop a process",
+            "4.2 Install a web service",
+            "4.3 Diagnose a planned outage",
+            "4.4 Collect a server baseline",
+            "Open the matching week in the Lab Slides and Student Workbook."
+          ]
+        },
+        {
+          "number": 15,
+          "title": "Week 4 quiz · Questions 1 and 2",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "15",
+            "1. What is a PID?",
+            "2. What does & do after a command?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 16,
+          "title": "Week 4 quiz · Questions 3 and 4",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "16",
+            "3. What does $! contain?",
+            "4. What is the default signal sent by kill?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 17,
+          "title": "Week 4 quiz · Questions 5 and 6",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "17",
+            "5. How do apt update and apt install differ?",
+            "6. How do start and enable differ?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 18,
+          "title": "Week 4 quiz · Questions 7 and 8",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "18",
+            "7. Show recent nginx journal messages.",
+            "8. What address refers to the local machine?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 19,
+          "title": "Week 4 quiz · Questions 9 and 10",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "19",
+            "9. Which command shows listening TCP ports?",
+            "10. Which command reports filesystem free space?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 20,
+          "title": "Independent practice",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "20",
+            "Write a short incident report for the planned nginx outage: symptom, two checks, cause, corrective command and proof of recovery. Attach service, HTTP and disk evidence."
+          ]
+        }
+      ],
+      "deck": "TO_Analytics_Linux_Week_4.pptx"
+    },
+    {
+      "number": 5,
+      "title": "Bash scripts and the final project",
+      "outcome": "Automate a health report and demonstrate a working server.",
+      "overview": [
+        "Automate a health report and demonstrate a working server.",
+        "Prerequisite: Complete the earlier weeks on the same VM. Keep your ~/to-linux folder.",
+        "Practice rhythm: 15 minutes recap, 35 minutes concepts and demonstration, 10 minutes break, 85 minutes labs and practice, 20 minutes quiz, 15 minutes review.",
+        "What to submit",
+        "Four lab checkpoints, the weekly independent assignment, and the ten-question quiz. For each checkpoint, include a short sentence explaining the result.",
+        "Independent assignment",
+        "Complete the capstone checklist in the workbook. Present your server live, show a scheduled health report, demonstrate access failure and recovery, and prove a backup can be restored.",
+        "Reflection: Which command helped most? What failed? What did you change? How did you prove the correction worked?",
+        ""
+      ],
+      "labs": [
+        {
+          "id": "5.1",
+          "title": "5.1 Create the health script",
+          "content": [
+            "Create week5 and open nano. Type the complete script printed on the following workbook page, then save and exit.",
+            "Commands",
+            "mkdir -p ~/to-linux/week5",
+            "cd ~/to-linux/week5",
+            "nano healthcheck.sh",
+            "bash -n healthcheck.sh",
+            "chmod u+x healthcheck.sh",
+            "./healthcheck.sh",
+            "",
+            "Expected result and evidence",
+            "Syntax check produces no output on success. The script prints the full path of a new health report. Screenshot the script and run.",
+            "Troubleshooting",
+            "If bash -n reports an error, check closing quotes, braces and fi before running. set -e stops on many unhandled command failures, but is not a full error-handling system.",
+            "",
+            "Health check script",
+            "Type this complete script in healthcheck.sh during Lab 5.1. The braces group several commands and write their output into one report. set -e exits on many unhandled command failures. The if statement intentionally handles both nginx states.",
+            "#!/usr/bin/env bash",
+            "set -e",
+            "out=\"$HOME/to-linux/evidence\"",
+            "mkdir -p \"$out\"",
+            "report=\"$out/health-$(date +%Y%m%d-%H%M%S).txt\"",
+            "{",
+            "  date -Is",
+            "  hostname",
+            "  df -h /",
+            "  free -h",
+            "  if systemctl is-active --quiet nginx; then",
+            "    echo \"nginx=active\"",
+            "  else",
+            "    echo \"nginx=inactive\"",
+            "  fi",
+            "} > \"$report\"",
+            "printf 'Saved %s\\n' \"$report\"",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "5.2",
+          "title": "5.2 Verify report contents",
+          "content": [
+            "List reports and read the newest one. Keep nginx running for this check.",
+            "Commands",
+            "ls -lt ~/to-linux/evidence/health-*.txt",
+            "cat \"$(ls -t ~/to-linux/evidence/health-*.txt | head -n 1)\"",
+            "",
+            "Expected result and evidence",
+            "Report includes a timestamp, hostname, root filesystem usage, memory summary and nginx=active. Filenames are generated by this lab and have no spaces.",
+            "Troubleshooting",
+            "If there is no report, rerun the script and inspect the error. An inactive result means the script detected service state, not necessarily a script failure.",
+            ""
+          ]
+        },
+        {
+          "id": "5.3",
+          "title": "5.3 Schedule and verify",
+          "content": [
+            "Instructor ensures cron is installed and active. Enter the example schedule using your actual home path, save, wait for the next five-minute boundary and check reports.",
+            "Commands",
+            "echo \"$HOME\"",
+            "crontab -e",
+            "crontab -l",
+            "ls -lt ~/to-linux/evidence/health-*.txt",
+            "cat ~/to-linux/evidence/cron.log",
+            "",
+            "Expected result and evidence",
+            "A new timestamped report appears without a manual script run. Screenshot the crontab and scheduled output, then remove only this lab entry with crontab -e.",
+            "Troubleshooting",
+            "If no report appears, check systemctl status cron, absolute paths and executable access. The log may not exist until the first run. Preserve unrelated crontab entries.",
+            "Example crontab entry",
+            "Use one physical line in crontab. Replace both /home/student paths with the output of echo \"$HOME\". A wrapped line in this workbook is still one crontab line.",
+            "*/5 * * * * /bin/bash /home/student/to-linux/week5/healthcheck.sh >> /home/student/to-linux/evidence/cron.log 2>&1",
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "5.4",
+          "title": "5.4 Publish the final page",
+          "content": [
+            "On your lab VM, save the default page before replacing it. The final project extends this page with your own name and one learned skill.",
+            "Commands",
+            "sudo cp -n /var/www/html/index.nginx-debian.html /var/www/html/index.nginx-debian.html.lab-backup",
+            "printf \"<h1>T.O Analytics Linux Lab</h1>\\n\" | sudo tee /var/www/html/index.nginx-debian.html",
+            "curl http://127.0.0.1",
+            "systemctl is-active nginx",
+            "",
+            "Expected result and evidence",
+            "curl returns the T.O Analytics heading and the service is active. Add your own HTML with sudo nano on the same file.",
+            "Troubleshooting",
+            "If a different page appears, inspect the active nginx site and document root with the instructor. For rollback, copy the .lab-backup file over the lab page.",
+            ""
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "prompt": "What does the shebang select?"
+        },
+        {
+          "id": 2,
+          "prompt": "Which is valid: name = alex or name=alex?"
+        },
+        {
+          "id": 3,
+          "prompt": "Why quote \"$report\"?"
+        },
+        {
+          "id": 4,
+          "prompt": "What does $(date) do?"
+        },
+        {
+          "id": 5,
+          "prompt": "What exit status generally means success?"
+        },
+        {
+          "id": 6,
+          "prompt": "Check a Bash script without executing it."
+        },
+        {
+          "id": 7,
+          "prompt": "Allow only the owner’s execute permission to be added."
+        },
+        {
+          "id": 8,
+          "prompt": "What does */5 in cron’s minute field mean?"
+        },
+        {
+          "id": 9,
+          "prompt": "Why use absolute paths in cron?"
+        },
+        {
+          "id": 10,
+          "prompt": "What proves a health report was scheduled?"
+        }
+      ],
+      "slides": [
+        {
+          "number": 1,
+          "title": "T.O ANALYTICS",
+          "paragraphs": [
+            "LINUX",
+            "WEEK 5",
+            "Bash scripts and the final project",
+            "Oluwatomide Olulana",
+            "T.O. Analytics",
+            "LINUX FOUNDATIONS"
+          ]
+        },
+        {
+          "number": 2,
+          "title": "This week’s practical outcome",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "02",
+            "Automate a health report and demonstrate a working server.",
+            "15 min recap and check-in",
+            "35 min concepts and demonstration",
+            "10 min break",
+            "85 min guided lab and independent practice",
+            "20 min quiz",
+            "15 min review and homework"
+          ]
+        },
+        {
+          "number": 3,
+          "title": "A shell script saves commands",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "03",
+            "Bash reads a text file and runs its commands. The first line #!/usr/bin/env bash selects Bash when the executable file runs. Comments begin with #."
+          ]
+        },
+        {
+          "number": 4,
+          "title": "Variables hold values",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "04",
+            "Do not put spaces around =. Quote variable expansions so spaces in values stay together. $HOME already holds your home directory.",
+            "course=\"T.O Analytics\"",
+            "printf \"%s\\n\" \"$course\""
+          ]
+        },
+        {
+          "number": 5,
+          "title": "Command substitution",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "05",
+            "$(...) captures a command’s output. Use a timestamp to name each health report. Running twice within the same second can reuse a filename.",
+            "stamp=$(date +%Y%m%d-%H%M%S)",
+            "echo \"$stamp\""
+          ]
+        },
+        {
+          "number": 6,
+          "title": "Exit status and decisions",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "06",
+            "An exit status of zero generally means success. if chooses a branch based on command success. $? is the previous command’s status and changes after the next command.",
+            "if systemctl is-active --quiet nginx; then",
+            "echo \"nginx=active\"",
+            "else",
+            "echo \"nginx=inactive\"",
+            "fi"
+          ]
+        },
+        {
+          "number": 7,
+          "title": "Repeat with a loop",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "07",
+            "A for loop runs its body once for each value. This example checks two named folders. Quote the variable when it becomes a path.",
+            "for folder in week1 week2; do",
+            "ls -ld \"$HOME/to-linux/$folder\"",
+            "done"
+          ]
+        },
+        {
+          "number": 8,
+          "title": "Syntax checks and execution",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "08",
+            "bash -n checks syntax without running the script. chmod u+x lets the owner execute it. ./ means a file in the current directory.",
+            "bash -n healthcheck.sh",
+            "chmod u+x healthcheck.sh",
+            "./healthcheck.sh"
+          ]
+        },
+        {
+          "number": 9,
+          "title": "Script failures",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "09",
+            "A missing quote or fi causes syntax errors. Permission denied may mean no execute bit. A bad interpreter can result from Windows line endings. Save as plain text with Unix LF line endings."
+          ]
+        },
+        {
+          "number": 10,
+          "title": "Scheduling with cron",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "10",
+            "crontab -e edits your own schedule. Five time fields represent minute, hour, day of month, month and weekday. Use absolute paths. Cron has a smaller environment than your terminal."
+          ]
+        },
+        {
+          "number": 11,
+          "title": "A five-minute lab schedule",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "11",
+            "Replace /home/student with your actual home path. */5 means every five minutes. The final redirect appends normal output and errors to a log. Remove the lab entry after verification.",
+            "*/5 * * * * /bin/bash /home/student/to-linux/week5/healthcheck.sh >> /home/student/to-linux/evidence/cron.log 2>&1"
+          ]
+        },
+        {
+          "number": 12,
+          "title": "The final server project",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "12",
+            "Publish a simple page, run the health script, verify access controls and demonstrate a backup restore. Present the commands you chose and explain their results."
+          ]
+        },
+        {
+          "number": 13,
+          "title": "Linux skills for Splunk work",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "13",
+            "These skills support reviewing /var/log, understanding service accounts, checking available disk space and investigating ports. This course does not install or administer Splunk."
+          ]
+        },
+        {
+          "number": 14,
+          "title": "Server lab",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "14",
+            "5.1 Create the health script",
+            "5.2 Verify report contents",
+            "5.3 Schedule and verify",
+            "5.4 Publish the final page",
+            "Open the matching week in the Lab Slides and Student Workbook."
+          ]
+        },
+        {
+          "number": 15,
+          "title": "Week 5 quiz · Questions 1 and 2",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "15",
+            "1. What does the shebang select?",
+            "2. Which is valid: name = alex or name=alex?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 16,
+          "title": "Week 5 quiz · Questions 3 and 4",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "16",
+            "3. Why quote \"$report\"?",
+            "4. What does $(date) do?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 17,
+          "title": "Week 5 quiz · Questions 5 and 6",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "17",
+            "5. What exit status generally means success?",
+            "6. Check a Bash script without executing it.",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 18,
+          "title": "Week 5 quiz · Questions 7 and 8",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "18",
+            "7. Allow only the owner’s execute permission to be added.",
+            "8. What does */5 in cron’s minute field mean?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 19,
+          "title": "Week 5 quiz · Questions 9 and 10",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "19",
+            "9. Why use absolute paths in cron?",
+            "10. What proves a health report was scheduled?",
+            "Write your answers before the class review."
+          ]
+        },
+        {
+          "number": 20,
+          "title": "Independent practice",
+          "paragraphs": [
+            "T.O ANALYTICS",
+            "20",
+            "Complete the capstone checklist in the workbook. Present your server live, show a scheduled health report, demonstrate access failure and recovery, and prove a backup can be restored."
+          ]
+        }
+      ],
+      "deck": "TO_Analytics_Linux_Week_5.pptx"
+    }
+  ],
+  "capstone": [
+    "Scenario: You support a small training web server. Deliver a personalized page, a health report, a protected team report and a recoverable backup. You may use your lab workbook, but must explain your own commands. Allow 60 to 90 minutes after the guided work.",
+    "☐ Connect by SSH and show your username, hostname and Ubuntu release.",
+    "☐ Show a personalized nginx page containing your name and one Linux skill. Verify the local HTTP response and active service.",
+    "☐ Create /tmp/to-linux-demo/capstone.txt owned by root:tolab with mode 640. Prove labreader can read it and cannot write to it.",
+    "☐ Run healthcheck.sh manually. Then prove cron creates a new report without a manual run. Remove only your test schedule afterward.",
+    "☐ Copy your health script and a report into ~/to-linux/capstone. Create an archive outside that folder. List it, extract into a separate folder and compare both restored files with diff.",
+    "☐ Stop nginx on your lab VM. Capture the failed HTTP test. Restart it and prove recovery.",
+    "☐ Submit your script, one health report, archive, screenshots and a short troubleshooting explanation.",
+    "Scoring: connection and identity 10, personalized web page and service 20, permissions and access tests 20, script and scheduled report 25, backup and verified restore 15, troubleshooting explanation 10. Passing target: 70/100, with a successful restore and recovered web service required.",
+    ""
+  ],
+  "resources": [
+    {
+      "name": "healthcheck.sh",
+      "label": "healthcheck.sh",
+      "kind": "sh"
+    },
+    {
+      "name": "TO_Analytics_Linux_Server_Labs.pptx",
+      "label": "Server Labs.pptx",
+      "kind": "pptx"
+    },
+    {
+      "name": "TO_Analytics_Linux_Student_Workbook.docx",
+      "label": "Student Workbook.docx",
+      "kind": "docx"
+    },
+    {
+      "name": "TO_Analytics_Linux_Weekly_Quizzes.docx",
+      "label": "Weekly Quizzes.docx",
+      "kind": "docx"
+    },
+    {
+      "name": "TO_Analytics_Linux_Week_1.pptx",
+      "label": "Week 1.pptx",
+      "kind": "pptx"
+    },
+    {
+      "name": "TO_Analytics_Linux_Week_2.pptx",
+      "label": "Week 2.pptx",
+      "kind": "pptx"
+    },
+    {
+      "name": "TO_Analytics_Linux_Week_3.pptx",
+      "label": "Week 3.pptx",
+      "kind": "pptx"
+    },
+    {
+      "name": "TO_Analytics_Linux_Week_4.pptx",
+      "label": "Week 4.pptx",
+      "kind": "pptx"
+    },
+    {
+      "name": "TO_Analytics_Linux_Week_5.pptx",
+      "label": "Week 5.pptx",
+      "kind": "pptx"
+    }
+  ],
+  "serverLabs": [
+    {
+      "number": 1,
+      "title": "T.O ANALYTICS",
+      "paragraphs": [
+        "LINUX",
+        "SERVER LABS",
+        "Five weeks of guided command practice",
+        "Oluwatomide Olulana",
+        "T.O. Analytics",
+        "LINUX FOUNDATIONS"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Server preparation · Instructor demonstration",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "02",
+        "Create a dedicated Ubuntu Server 24.04 LTS VM.",
+        "Allocate 2 vCPU, 4 GB RAM and a 25 GB virtual disk. Attach the official Ubuntu Server ISO. Use the approved private network or VPN.",
+        "Keep console access for recovery. Each learner needs a separate VM that persists for all five weeks."
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Server installation · Guided setup",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "03",
+        "Boot the ISO and choose language, keyboard and network.",
+        "Use only the dedicated VM disk for guided storage.",
+        "Create the assigned student account and a unique lab password.",
+        "Select OpenSSH server, complete installation and reboot.",
+        "Detach the ISO and record the server address.",
+        "The Instructor Guide includes the complete readiness checklist."
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Server readiness · Console checks",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "04",
+        "The instructor runs these commands before class, verifies a real SSH login, and takes a baseline snapshot. Share the host fingerprint privately.",
+        "sudo apt update",
+        "sudo apt install openssh-server nano curl cron",
+        "sudo systemctl enable --now ssh",
+        "sudo systemctl enable --now cron",
+        "ip -br addr",
+        "sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Lab workflow and evidence",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "05",
+        "Read the goal. Predict the output. Run one command at a time. Verify the result. Explain what changed.",
+        "Use your dedicated VM and normal user account. sudo appears only where administration is required.",
+        "Capture commands and results together. Hide passwords, private keys and personal information."
+      ]
+    },
+    {
+      "number": 6,
+      "title": "1.1 Identify your server",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "06",
+        "Run after SSH login. Record your assigned username and server address privately.",
+        "whoami",
+        "hostname",
+        "pwd",
+        "cat /etc/os-release"
+      ]
+    },
+    {
+      "number": 7,
+      "title": "1.1 Identify your server · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "07",
+        "EXPECTED RESULT",
+        "Your own account, assigned hostname, home path and Ubuntu release appear. Screenshot these four results.",
+        "IF IT DOES NOT WORK",
+        "If SSH times out, check VPN and address. If authentication fails, verify the assigned account. Use the console with instructor help."
+      ]
+    },
+    {
+      "number": 8,
+      "title": "1.2 Build the course folders",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "08",
+        "mkdir makes directories. -p also creates missing parents.",
+        "mkdir -p ~/to-linux/week1 ~/to-linux/evidence",
+        "cd ~/to-linux/week1",
+        "pwd",
+        "touch hello.txt",
+        "ls -l"
+      ]
+    },
+    {
+      "number": 9,
+      "title": "1.2 Build the course folders · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "09",
+        "EXPECTED RESULT",
+        "The path ends in /to-linux/week1. hello.txt exists and initially has size 0.",
+        "IF IT DOES NOT WORK",
+        "No such file or directory: rerun mkdir -p, then cd. Check spelling and letter case."
+      ]
+    },
+    {
+      "number": 10,
+      "title": "1.3 Write your first file",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "10",
+        "printf writes text. > creates or replaces a file. Quotes keep words together.",
+        "printf \"My first Linux lab\\n\" > hello.txt",
+        "cat hello.txt",
+        "cp hello.txt hello-copy.txt",
+        "mv hello-copy.txt welcome.txt",
+        "ls -l"
+      ]
+    },
+    {
+      "number": 11,
+      "title": "1.3 Write your first file · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "11",
+        "EXPECTED RESULT",
+        "cat prints My first Linux lab. Both hello.txt and welcome.txt exist with the same text.",
+        "IF IT DOES NOT WORK",
+        "Run pwd. The file may have been created in another directory. Do not add sudo to fix a wrong path."
+      ]
+    },
+    {
+      "number": 12,
+      "title": "1.4 Prove you can navigate",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "12",
+        "Change location, return and save a small evidence file.",
+        "cd /etc",
+        "pwd",
+        "cd ~/to-linux/week1",
+        "pwd > ../evidence/week1-path.txt",
+        "cat ../evidence/week1-path.txt"
+      ]
+    },
+    {
+      "number": 13,
+      "title": "1.4 Prove you can navigate · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "13",
+        "EXPECTED RESULT",
+        "The evidence file contains your full week1 directory path. Submit it with a screenshot of ls -l.",
+        "IF IT DOES NOT WORK",
+        ".. means the parent of week1, so ../evidence is inside ~/to-linux."
+      ]
+    },
+    {
+      "number": 14,
+      "title": "2.1 Create a sample log",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "14",
+        "Make a new workspace. These invented events give everyone predictable results.",
+        "mkdir -p ~/to-linux/week2",
+        "cd ~/to-linux/week2",
+        "printf \"INFO started\\nERROR login\\nINFO ready\\nWARNING disk\\nERROR timeout\\n\" > app.log",
+        "cat -n app.log"
+      ]
+    },
+    {
+      "number": 15,
+      "title": "2.1 Create a sample log · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "15",
+        "EXPECTED RESULT",
+        "Five numbered lines appear, including two ERROR events. Screenshot the numbered output.",
+        "IF IT DOES NOT WORK",
+        "If everything appears on one line, check the backslash-n sequences inside the double quotes."
+      ]
+    },
+    {
+      "number": 16,
+      "title": "2.2 Search and save evidence",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "16",
+        "Filter the log and count matching lines.",
+        "grep -n ERROR app.log",
+        "grep ERROR app.log > errors.txt",
+        "wc -l errors.txt",
+        "find ~/to-linux/week2 -type f -name \"*.txt\""
+      ]
+    },
+    {
+      "number": 17,
+      "title": "2.2 Search and save evidence · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "17",
+        "EXPECTED RESULT",
+        "ERROR appears on lines 2 and 5. wc reports 2 lines in errors.txt. find locates errors.txt.",
+        "IF IT DOES NOT WORK",
+        "grep is case-sensitive unless you add -i. Run the commands from week2."
+      ]
+    },
+    {
+      "number": 18,
+      "title": "2.3 Edit and append",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "18",
+        "Open a new file and type: Reviewed the sample log. Save it and exit nano. Then run the remaining commands.",
+        "nano review.txt",
+        "printf \"Follow up on timeout\\n\" >> review.txt",
+        "cat review.txt",
+        "cp -i review.txt review-copy.txt",
+        "mv -i review-copy.txt final-review.txt"
+      ]
+    },
+    {
+      "number": 19,
+      "title": "2.3 Edit and append · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "19",
+        "EXPECTED RESULT",
+        "review.txt contains both lines, and final-review.txt is a copy with the same contents.",
+        "IF IT DOES NOT WORK",
+        "In nano use Ctrl+O, Enter, then Ctrl+X. If the first line vanished, you used > instead of >>."
+      ]
+    },
+    {
+      "number": 20,
+      "title": "2.4 Back up and restore",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "20",
+        "Run from week2. The archive sits in the parent folder, outside the source tree.",
+        "cd ~/to-linux",
+        "tar -czf week2-backup.tar.gz week2",
+        "tar -tzf week2-backup.tar.gz",
+        "mkdir -p restore2",
+        "tar -xzf week2-backup.tar.gz -C restore2",
+        "diff week2/app.log restore2/week2/app.log"
+      ]
+    },
+    {
+      "number": 21,
+      "title": "2.4 Back up and restore · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "21",
+        "EXPECTED RESULT",
+        "The archive lists week2 files. diff produces no output for identical files. Screenshot the listing and comparison.",
+        "IF IT DOES NOT WORK",
+        "Use a fresh restore2 folder for the first run. If tar cannot open the archive, run pwd and ls to check its location."
+      ]
+    },
+    {
+      "number": 22,
+      "title": "3.1 Protect a private file",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "22",
+        "Return to your own account. These files do not need sudo.",
+        "mkdir -p ~/to-linux/week3/private",
+        "chmod 700 ~/to-linux/week3/private",
+        "printf \"practice only\\n\" > ~/to-linux/week3/private/secret.txt",
+        "chmod 600 ~/to-linux/week3/private/secret.txt",
+        "ls -ld ~/to-linux/week3/private",
+        "ls -l ~/to-linux/week3/private/secret.txt"
+      ]
+    },
+    {
+      "number": 23,
+      "title": "3.1 Protect a private file · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "23",
+        "EXPECTED RESULT",
+        "Directory mode is drwx------ and file mode is -rw-------. Screenshot both lines.",
+        "IF IT DOES NOT WORK",
+        "If you accidentally created files using sudo, ask the instructor to restore ownership of only those lab files."
+      ]
+    },
+    {
+      "number": 24,
+      "title": "3.2 Create an account and team",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "24",
+        "Use only your dedicated VM. If names already exist, inspect them with id/getent and reuse only instructor-approved lab objects.",
+        "sudo adduser labreader",
+        "sudo groupadd tolab",
+        "sudo usermod -aG tolab labreader",
+        "id labreader"
+      ]
+    },
+    {
+      "number": 25,
+      "title": "3.2 Create an account and team · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "25",
+        "EXPECTED RESULT",
+        "id shows labreader and membership in tolab. Record the output, but never capture passwords.",
+        "IF IT DOES NOT WORK",
+        "If sudo is denied, your instructor must provide an authorized lab account. -aG appends membership rather than replacing supplementary groups."
+      ]
+    },
+    {
+      "number": 26,
+      "title": "3.3 Share one report",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "26",
+        "Use a traversable lab directory outside your home so private home permissions do not block the test.",
+        "sudo mkdir -p /tmp/to-linux-demo",
+        "sudo chmod 755 /tmp/to-linux-demo",
+        "printf \"Team report\\n\" | sudo tee /tmp/to-linux-demo/report.txt",
+        "sudo chown root:tolab /tmp/to-linux-demo/report.txt",
+        "sudo chmod 640 /tmp/to-linux-demo/report.txt",
+        "sudo -u labreader cat /tmp/to-linux-demo/report.txt"
+      ]
+    },
+    {
+      "number": 27,
+      "title": "3.3 Share one report · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "27",
+        "EXPECTED RESULT",
+        "The other account reads Team report through its group membership. Screenshot ls -l on the report and the successful cat.",
+        "IF IT DOES NOT WORK",
+        "Check id labreader and the group owner. sudo -u starts a new process with the account’s current groups."
+      ]
+    },
+    {
+      "number": 28,
+      "title": "3.4 Break and repair access",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "28",
+        "Remove group read permission from this lab file, observe failure, then restore it.",
+        "sudo chmod 600 /tmp/to-linux-demo/report.txt",
+        "sudo -u labreader cat /tmp/to-linux-demo/report.txt",
+        "sudo chmod 640 /tmp/to-linux-demo/report.txt",
+        "sudo -u labreader cat /tmp/to-linux-demo/report.txt"
+      ]
+    },
+    {
+      "number": 29,
+      "title": "3.4 Break and repair access · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "29",
+        "EXPECTED RESULT",
+        "The first cat fails with Permission denied. The second prints Team report. Submit before and after evidence.",
+        "IF IT DOES NOT WORK",
+        "If both succeed, verify the account with sudo -u labreader id. Do not run the read test as root."
+      ]
+    },
+    {
+      "number": 30,
+      "title": "4.1 Start and stop a process",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "30",
+        "Use the same shell for all lines so lab_pid still contains the PID.",
+        "sleep 300 &",
+        "lab_pid=$!",
+        "ps -p \"$lab_pid\" -o pid,comm",
+        "kill \"$lab_pid\"",
+        "ps -p \"$lab_pid\" -o pid,comm"
+      ]
+    },
+    {
+      "number": 31,
+      "title": "4.1 Start and stop a process · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "31",
+        "EXPECTED RESULT",
+        "The first ps shows sleep. After termination, ps has no process row. A brief delay may be needed.",
+        "IF IT DOES NOT WORK",
+        "If the variable is empty or you reconnect, do not guess a PID. Start a fresh sleep and capture $! again."
+      ]
+    },
+    {
+      "number": 32,
+      "title": "4.2 Install a web service",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "32",
+        "Requires your dedicated VM, sudo, repository access and an unused port 80.",
+        "sudo apt update",
+        "sudo apt install nginx curl",
+        "sudo systemctl enable --now nginx",
+        "systemctl is-active nginx",
+        "curl -I http://127.0.0.1"
+      ]
+    },
+    {
+      "number": 33,
+      "title": "4.2 Install a web service · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "33",
+        "EXPECTED RESULT",
+        "is-active prints active. curl normally shows HTTP/1.1 200 OK for the default page. Screenshot both.",
+        "IF IT DOES NOT WORK",
+        "If installation fails, inspect DNS and repository access. If nginx fails to start, inspect journalctl and ss for a port conflict."
+      ]
+    },
+    {
+      "number": 34,
+      "title": "4.3 Diagnose a planned outage",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "34",
+        "Stop only nginx on your own lab VM, then test and recover.",
+        "sudo systemctl stop nginx",
+        "curl -I --max-time 5 http://127.0.0.1",
+        "systemctl is-active nginx",
+        "sudo journalctl -u nginx -n 15 --no-pager",
+        "sudo systemctl start nginx",
+        "curl -I http://127.0.0.1"
+      ]
+    },
+    {
+      "number": 35,
+      "title": "4.3 Diagnose a planned outage · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "35",
+        "EXPECTED RESULT",
+        "curl fails while nginx is stopped, is-active prints inactive, and the final curl succeeds. Capture failure and recovery.",
+        "IF IT DOES NOT WORK",
+        "A different service may own port 80 if curl still succeeds. Inspect sudo ss -ltnp before changing anything else."
+      ]
+    },
+    {
+      "number": 36,
+      "title": "4.4 Collect a server baseline",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "36",
+        "Run the checks and save the disk report. Do not create or resize swap in this beginner lab.",
+        "ip -br addr",
+        "ip route",
+        "sudo ss -ltnp",
+        "df -h > ~/to-linux/evidence/week4-disk.txt",
+        "free -h",
+        "swapon --show"
+      ]
+    },
+    {
+      "number": 37,
+      "title": "4.4 Collect a server baseline · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "37",
+        "EXPECTED RESULT",
+        "You can identify the server address, default route if configured, port 80 listener and root filesystem usage. Swap output may be empty.",
+        "IF IT DOES NOT WORK",
+        "For remote HTTP tests, use the instructor-approved server IP and port rules. Keep SSH access open. Do not disable the firewall."
+      ]
+    },
+    {
+      "number": 38,
+      "title": "5.1 Create the health script",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "38",
+        "Create week5 and open nano. Type the complete script printed on the following workbook page, then save and exit.",
+        "mkdir -p ~/to-linux/week5",
+        "cd ~/to-linux/week5",
+        "nano healthcheck.sh",
+        "bash -n healthcheck.sh",
+        "chmod u+x healthcheck.sh",
+        "./healthcheck.sh"
+      ]
+    },
+    {
+      "number": 39,
+      "title": "Health script · Part 1",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "39",
+        "Type these lines into healthcheck.sh. Continue on the next slide.",
+        "#!/usr/bin/env bash",
+        "set -e",
+        "out=\"$HOME/to-linux/evidence\"",
+        "mkdir -p \"$out\"",
+        "report=\"$out/health-$(date +%Y%m%d-%H%M%S).txt\"",
+        "{",
+        "date -Is",
+        "hostname",
+        "df -h /"
+      ]
+    },
+    {
+      "number": 40,
+      "title": "Health script · Part 2",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "40",
+        "Continue immediately after df -h /, then save the file.",
+        "free -h",
+        "if systemctl is-active --quiet nginx; then",
+        "echo \"nginx=active\"",
+        "else",
+        "echo \"nginx=inactive\"",
+        "fi",
+        "} > \"$report\"",
+        "printf 'Saved %s\\n' \"$report\""
+      ]
+    },
+    {
+      "number": 41,
+      "title": "5.1 Create the health script · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "41",
+        "EXPECTED RESULT",
+        "Syntax check produces no output on success. The script prints the full path of a new health report. Screenshot the script and run.",
+        "IF IT DOES NOT WORK",
+        "If bash -n reports an error, check closing quotes, braces and fi before running. set -e stops on many unhandled command failures, but is not a full error-handling system."
+      ]
+    },
+    {
+      "number": 42,
+      "title": "5.2 Verify report contents",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "42",
+        "List reports and read the newest one. Keep nginx running for this check.",
+        "ls -lt ~/to-linux/evidence/health-*.txt",
+        "cat \"$(ls -t ~/to-linux/evidence/health-*.txt | head -n 1)\""
+      ]
+    },
+    {
+      "number": 43,
+      "title": "5.2 Verify report contents · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "43",
+        "EXPECTED RESULT",
+        "Report includes a timestamp, hostname, root filesystem usage, memory summary and nginx=active. Filenames are generated by this lab and have no spaces.",
+        "IF IT DOES NOT WORK",
+        "If there is no report, rerun the script and inspect the error. An inactive result means the script detected service state, not necessarily a script failure."
+      ]
+    },
+    {
+      "number": 44,
+      "title": "5.3 Schedule and verify",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "44",
+        "Instructor ensures cron is installed and active. Enter the example schedule using your actual home path, save, wait for the next five-minute boundary and check reports.",
+        "echo \"$HOME\"",
+        "crontab -e",
+        "crontab -l",
+        "ls -lt ~/to-linux/evidence/health-*.txt",
+        "cat ~/to-linux/evidence/cron.log"
+      ]
+    },
+    {
+      "number": 45,
+      "title": "5.3 Schedule and verify · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "45",
+        "EXPECTED RESULT",
+        "A new timestamped report appears without a manual script run. Screenshot the crontab and scheduled output, then remove only this lab entry with crontab -e.",
+        "IF IT DOES NOT WORK",
+        "If no report appears, check systemctl status cron, absolute paths and executable access. The log may not exist until the first run. Preserve unrelated crontab entries."
+      ]
+    },
+    {
+      "number": 46,
+      "title": "5.4 Publish the final page",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "46",
+        "On your lab VM, save the default page before replacing it. The final project extends this page with your own name and one learned skill.",
+        "sudo cp -n /var/www/html/index.nginx-debian.html /var/www/html/index.nginx-debian.html.lab-backup",
+        "printf \"<h1>T.O Analytics Linux Lab</h1>\\n\" | sudo tee /var/www/html/index.nginx-debian.html",
+        "curl http://127.0.0.1",
+        "systemctl is-active nginx"
+      ]
+    },
+    {
+      "number": 47,
+      "title": "5.4 Publish the final page · Checkpoint",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "47",
+        "EXPECTED RESULT",
+        "curl returns the T.O Analytics heading and the service is active. Add your own HTML with sudo nano on the same file.",
+        "IF IT DOES NOT WORK",
+        "If a different page appears, inspect the active nginx site and document root with the instructor. For rollback, copy the .lab-backup file over the lab page."
+      ]
+    },
+    {
+      "number": 48,
+      "title": "Final project demonstration",
+      "paragraphs": [
+        "T.O ANALYTICS",
+        "48",
+        "Show your personalized web page and an active nginx service.",
+        "Show a health report created by cron.",
+        "Show the report’s file permissions and access test.",
+        "Restore your project archive and compare a restored file.",
+        "Explain one failure you diagnosed and how you verified recovery."
+      ]
+    }
+  ]
+}

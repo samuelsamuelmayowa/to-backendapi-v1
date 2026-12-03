@@ -88,7 +88,7 @@ router.post("/check-student-access", requireTrustedOrigin, requireSession, async
   const email = String(req.authClaims?.email || "").trim().toLowerCase();
   const courseId = String(req.body?.courseId || "").trim().toLowerCase();
   if (!email || !email.includes("@")) return res.status(401).json({ allowed: false, error: "Please sign in again." });
-  if (!["splunk", "splunk-2026", "stock-options"].includes(courseId)) {
+  if (!["splunk", "splunk-2026", "stock-options", "linux"].includes(courseId)) {
     return res.status(400).json({ allowed: false, error: "Invalid course ID." });
   }
   try {

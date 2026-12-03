@@ -5,6 +5,7 @@ const User = require("../model/user");
 
 const RESOURCES = [
   { id: "course:splunk", type: "course", title: "Splunk Training" },
+  { id: "course:linux", type: "course", title: "Linux Foundations (includes weekly quizzes)" },
   { id: "course:stock-options", type: "course", title: "Stocks & Options" },
   { id: "quiz:power-user", type: "quiz", title: "Power User Practice Exam" },
   { id: "quiz:admin", type: "quiz", title: "Splunk Admin Practice Exam" },
@@ -18,6 +19,7 @@ const COURSE_ID_ALIASES = new Map([
   ["splunk", "course:splunk"],
   ["splunk-2026", "course:splunk"],
   ["stock-options", "course:stock-options"],
+  ["linux", "course:linux"],
 ]);
 const QUIZ_ID_BY_TITLE = new Map([
   ["T.O Analytics Power User Exam Quiz", "power-user"],
