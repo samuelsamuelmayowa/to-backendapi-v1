@@ -134,3 +134,24 @@ test('XFS home quotas verify enforcement, preserve project IDs and reject wrong 
   const disabledQuota = createHomeStorage({ docker, env: storageEnv, filesystem, execFileImpl: async () => ({ stdout: 'Accounting: ON\nEnforcement: OFF' }) });
   await assert.rejects(disabledQuota(id), /enforcement/);
 });
+
+test('Configured runner connects the authenticated student to shell mode and routes files', async () => {
+  const calls = [];
+  const router = createLinuxLabRouter({
+    authenticate(req, res, next) { next(); }, limiter(req, res, next) { next(); },
+    runner: {
+      configured: () => true,
+      connect: async owner => { calls.push(owner); return { terminalUrl: 'wss://runner.example/terminal', persistentHome: true }; },
+      files: async (owner, path) => { calls.push([owner, path]); return { path }; }
+    }
+  });
+  async function invoke(path, req) {
+    const route = router.stack.find(layer => layer.route?.path === path).route;
+    let result;
+    await route.stack[0].handle({ linuxStudent: { ownerId: 'trusted-student' }, ...req }, { json(value) { result = value; } }, error => { throw error; });
+    return result;
+  }
+  assert.equal((await invoke('/connect', { body: { ownerId: 'victim' } })).mode, 'shell');
+  assert.deepEqual(await invoke('/files', { query: { path: '/home/student' } }), { path: '/home/student' });
+  assert.deepEqual(calls, ['trusted-student', ['trusted-student', '/home/student']]);
+});

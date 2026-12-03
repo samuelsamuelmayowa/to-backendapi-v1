@@ -1,6 +1,6 @@
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 TERM=xterm-256color
-RUN apt-get update && apt-get install -y --no-install-recommends bash coreutils grep findutils tar gzip nano curl procps iproute2 python3 ca-certificates tmux \
+RUN apt-get update && apt-get install -y --no-install-recommends bash coreutils grep findutils tar gzip nano curl procps iproute2 python3 ca-certificates tmux vim less man-db manpages sed gawk diffutils file zip unzip bzip2 xz-utils tree jq git bc dnsutils iputils-ping net-tools lsof psmisc util-linux \
     && rm -rf /var/lib/apt/lists/* \
     && (getent passwd 1000 && userdel -r ubuntu || true) \
     && useradd -m -u 1000 -s /bin/bash student
