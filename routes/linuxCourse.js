@@ -1,6 +1,5 @@
 'use strict';
 const express = require('express');
-const path = require('node:path');
 const { requireTrustedOrigin, requireSession, requireAdminSession } = require('../middleware/sessionCookie');
 const { requireDatabase } = require('../services/database');
 const { checkCourseAccess } = require('../services/studentAccess');
@@ -47,10 +46,9 @@ router.put('/progress', run(async (req, res) => {
   const progress = await Progress.findOneAndUpdate({ email: req.linuxCourseEmail }, { $set: input }, { new: true, upsert: true, runValidators: true }).lean();
   res.json(progress);
 }));
+// Original course files are never served to students. Materials are read in the classroom.
 router.get('/resources/:name', (req, res) => {
-  const resource = course.resources.find(item => item.name === req.params.name);
-  if (!resource) return res.status(404).json({ message: 'Resource not found.' });
-  res.download(path.join(__dirname, '../course-assets/linux', resource.name), resource.name);
+  res.status(403).json({ message: 'Course materials are view-only. Open them inside your Linux classroom.' });
 });
 async function saveQuiz(req, res, submit) {
   const week = weekNumber(req.params.week), answers = quizAnswers(req.body?.answers, submit);

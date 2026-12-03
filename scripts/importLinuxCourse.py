@@ -71,6 +71,8 @@ with zipfile.ZipFile(args.archive) as archive:
         if name.startswith('~') or 'Instructor' in name or name == 'START_HERE.txt': continue
         (assets / name).write_bytes(blob)
         result['resources'].append({'name': name, 'label': name.replace('TO_Analytics_Linux_', '').replace('_', ' '), 'kind': Path(name).suffix[1:]})
+    result['workbook'] = workbook
+    result['healthcheckScript'] = files['healthcheck.sh'].decode('utf-8-sig')
     result['serverLabs'] = slides(files['TO_Analytics_Linux_Server_Labs.pptx'])
     (data_dir/'linuxCourse.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     (data_dir/'linuxQuizKeys.json').write_text(json.dumps(keys,ensure_ascii=False,indent=2),encoding='utf-8')

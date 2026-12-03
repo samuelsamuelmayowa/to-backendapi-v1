@@ -105,3 +105,24 @@ test('Instructor answer references and grading endpoints enforce admin sessions'
     assert.equal(continued,true);
   }
 });
+
+test('Student resource URLs cannot download original files', () => {
+  const router = require('../routes/linuxCourse');
+  const handler = router.stack.find(layer => layer.route?.path === '/resources/:name').route.stack[0].handle;
+  for (const name of [course.resources[0].name, 'TO_Analytics_Linux_Instructor_Guide.docx', '../data/linuxQuizKeys.json']) {
+    let status, payload;
+    handler({ params: { name } }, {
+      status(code) { status = code; return this; },
+      json(body) { payload = body; },
+      download() { assert.fail('Original files must never be sent to students.'); }
+    });
+    assert.equal(status,403);
+    assert.match(payload.message,/view-only/);
+  }
+});
+test('View-only classroom includes the full workbook and sample script', () => {
+  assert.ok(course.workbook.length > 200);
+  assert.ok(course.workbook.includes('Final project checklist'));
+  assert.ok(course.healthcheckScript.includes('nginx'));
+  assert.ok(course.healthcheckScript.includes('#!/'));
+});

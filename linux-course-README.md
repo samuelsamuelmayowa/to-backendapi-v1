@@ -12,9 +12,10 @@ In Admin > Student Access, assign **Linux Foundations (includes weekly quizzes)*
 to a student. It then appears alongside assigned Splunk and Stocks courses on
 `/dashboard`. Existing assignments are unchanged; no accounts are auto-enrolled.
 
-Original student downloads live under `course-assets/linux`, outside public upload
-folders. Downloads and course data require both a signed-in session and a Linux
-assignment. The instructor guide is not distributed. The answer references in
+Original course files are retained under `course-assets/linux`, outside public
+upload folders, and are never served to students. The old download endpoint
+returns 403. Students read slides, workbook, quizzes and the script inside the
+classroom, after a signed-in session and Linux assignment check. The instructor guide is not distributed. The answer references in
 `data/linuxQuizKeys.json` are returned only by the administrator submissions API.
 Do not move these files to the frontend public directory.
 
@@ -22,7 +23,7 @@ Do not move these files to the frontend public directory.
 
 The course contains all five teaching decks, server-lab deck, workbook, weekly
 quizzes, and sample healthcheck.sh. Readable slide text and workbook labs appear
-in the classroom; original documents are downloaded unchanged. The course requires
+in the classroom, alongside the complete workbook and sample script. The course requires
 Ubuntu Server 24.04 LTS VMs for sudo, SSH, systemd, network and cron exercises.
 The separate browser Linux Lab does not supply the complete VM environment.
 
