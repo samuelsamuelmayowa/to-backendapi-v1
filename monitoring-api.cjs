@@ -44,6 +44,23 @@ function createManagementRouter({ supabase, resolveUserId, advancedTraces = proc
     return data;
   }
 
+  for (const mode of ['search', 'performance']) router.get(`/projects/:id/${mode}`, async (req, res, next) => {
+    try {
+      if (!await ownedProject(req, res)) return;
+      const { searchOptions, nextCursor } = require('./monitoring-search.cjs');
+      const options = searchOptions(req.query, req.params.id, req.toMonitoringUserId);
+      const { data, error } = await supabase.rpc('monitoring_investigate_v1', {
+        p_project_id: req.params.id, p_owner_user_id: req.toMonitoringUserId,
+        p_filters: options.filters, p_limit: options.limit, p_cursor: options.cursor, p_mode: mode,
+      }).abortSignal(AbortSignal.timeout(12000));
+      if (error) throw error;
+      if (data?.error === 'not_found') return errorResponse(res, 404, 'Project not found');
+      if (!data || typeof data !== 'object') throw new Error('Invalid monitoring search response');
+      return res.json({ ...data, next_cursor: nextCursor(data.next_cursor, options.scope), window: options.filters,
+        coverage: 'Stored telemetry only; sampling, instrumentation gaps and seven-day retention may omit requests. Availability is not measured.' });
+    } catch (error) { next(error); }
+  });
+
   router.get('/projects', async (req, res, next) => {
     try {
       const { data, error, count } = await supabase.from('monitoring_projects')
