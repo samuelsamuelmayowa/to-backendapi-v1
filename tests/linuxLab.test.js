@@ -56,6 +56,7 @@ test('Sandbox has a saved home, no network, no host bind mounts, and resource li
   const config = containerConfig(id, env);
   assert.equal(config.User, '1000:1000'); assert.equal(config.HostConfig.Runtime, 'runsc');
   assert.equal(config.HostConfig.NetworkMode, 'none'); assert.equal(config.HostConfig.ReadonlyRootfs, true);
+  assert.equal(config.HostConfig.LogConfig.Config['max-file'], '2');
   assert.deepEqual(config.HostConfig.CapDrop, ['ALL']); assert.deepEqual(config.HostConfig.SecurityOpt, ['no-new-privileges:true']);
   assert.equal(config.HostConfig.Mounts.length, 1); assert.equal(config.HostConfig.Mounts[0].Type, 'volume');
   assert.equal(config.HostConfig.Mounts[0].Target, '/home/student'); assert.ok(config.HostConfig.Memory <= 512 * 1024 * 1024);

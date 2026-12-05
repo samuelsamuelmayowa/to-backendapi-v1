@@ -4,6 +4,27 @@ const assert = require('node:assert/strict');
 const { parseAdvancedSpans } = require('../advanced-otlp-parser.cjs');
 const { fixture, payload, register } = require('./helpers/monitoringFixture');
 const attr = (key, value) => ({ key, value: { stringValue: value } });
+test('trace reads tolerate missing universal metadata while preserving scope and core schema errors', async t => {
+  const f = await fixture({ advancedTraces: true }); t.after(f.close);
+  const { project, secret } = await register(f);
+  const body = correlated();
+  assert.equal((await f.request('/otlp/v1/traces', { user: null, method: 'POST', body,
+    headers: { 'x-to-project-key': secret } })).status, 200);
+  const path = `/api/monitoring/projects/${project.id}/spans`;
+  for (const column of ['db_namespace', 'db_collection', 'db_layer', 'operation_status']) {
+    f.supabase.missingColumn = column;
+    const list = await f.request(path);
+    assert.equal(list.status, 200);
+    assert.equal((await list.json()).spans.length, 1);
+    const trace = body.resourceSpans[0].scopeSpans[0].spans[0].traceId;
+    const detail = await f.request(`${path}?trace_id=${trace}`);
+    assert.equal(detail.status, 200);
+    assert.equal((await detail.json()).spans.length, 3);
+    assert.equal((await f.request(path, { user: 'owner-b' })).status, 404);
+  }
+  f.supabase.missingColumn = 'span_kind';
+  assert.equal((await f.request(path)).status, 503);
+});
 function correlated() {
   const body = payload();
   const spans = body.resourceSpans[0].scopeSpans[0].spans, server = spans[0];

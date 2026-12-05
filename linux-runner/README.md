@@ -116,3 +116,36 @@ fallbacks are rejected in production. Never use them for an internet-facing lab.
 - [Docker resource and runtime options](https://docs.docker.com/engine/containers/run/)
 - [gVisor installation](https://gvisor.dev/docs/user_guide/install/)
 - [xterm.js](https://xtermjs.org/docs/)
+
+## GO54 C2 pilot deployment (December 2026)
+
+- Public endpoint: `https://linux-lab.to-analytics.com`; private runner port is
+  `127.0.0.1:8090`, reverse proxied by Caddy. SSH/HTTP/HTTPS are allowed by UFW.
+- Node.js 22, Docker and official gVisor `runsc` are installed. The Docker local
+  log driver uses two rotated files for compatibility with current Docker releases.
+- Existing Ubuntu ext4 partitions are preserved. A new preallocated 12 GiB XFS
+  image at `/var/lib/to-linux-storage.img` is mounted persistently at
+  `/srv/to-linux-storage` with project quotas. Docker storage is under that mount.
+  Docker and runner systemd units require the mount before starting.
+- Pilot settings: two active workspaces, ten saved homes, 512 MiB home quota,
+  512 MiB RAM per workspace, ten-minute idle shutdown. Size limits are ceilings,
+  not a guarantee of smooth performance at every workload.
+- Real-host checks passed for gVisor/non-root/read-only-root/network restrictions,
+  separate homes, disk quota enforcement, saved files after stop/start, and Bash
+  execution through authenticated WebSockets over both localhost and public TLS.
+  Deployment-test workspaces were removed after testing.
+- Server secrets are under `/etc/to-linux-runner.env` (mode 600). The three Render
+  settings are in `/root/to-linux-backend.env` (mode 600); no real values belong
+  in this repository. Render must import these settings and deploy before the app
+  changes from the simulator to real shell mode. Existing simulator files do not
+  migrate into shell homes automatically.
+- These are command-practice sandboxes. They do not enable sudo, internet,
+  systemd or cron inside student workspaces. The full course VM labs still need
+  a separate full-system environment.
+
+`deployment/bootstrap-host.sh` and `deployment/configure-host.sh` record the
+reviewed one-time host preparation for this pilot. Review before reusing on any
+other host. `deployment/smoke.cjs` runs with the runner directory as the working
+directory; set `RUNNER_SMOKE_URL=https://linux-lab.to-analytics.com` to check TLS.
+Scheduled off-host backups and a full host-reboot recovery drill remain to be
+arranged before relying on the pilot for irreplaceable student work.

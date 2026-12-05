@@ -28,6 +28,9 @@ function fakeSupabase() {
         then(resolve, reject) {
           return Promise.resolve().then(() => {
             if (client.unavailable) return { data: null, error: { code: 'PGRST205', message: 'PRIVATE DATABASE DETAIL' } };
+            if (table === 'monitoring_spans' && client.missingColumn && fields.split(',').includes(client.missingColumn)) {
+              return { data: null, error: { code: '42703', message: `column monitoring_spans.${client.missingColumn} does not exist` } };
+            }
             if (mode === 'insert') rows[table].push({ id: randomUUID(), created_at: new Date().toISOString(), ...input });
             let result = rows[table].filter(row => filters.every(filter => filter(row)));
             if (mode === 'insert') result = [rows[table].at(-1)];

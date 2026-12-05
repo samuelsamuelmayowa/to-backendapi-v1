@@ -196,13 +196,25 @@ function createManagementRouter({ supabase, resolveUserId, advancedTraces = proc
       if (!Number.isInteger(n) || n < 1 || n > 100) return errorResponse(res, 400, 'limit must be 1–100');
       const trace = req.query.trace_id;
       if (trace !== undefined && (!advancedTraces || typeof trace !== 'string' || !/^[0-9a-f]{32}$/.test(trace) || /^0+$/.test(trace))) return errorResponse(res, 400, 'Valid trace_id requires advanced tracing');
-      let query = supabase.from('monitoring_spans')
-        .select('id,received_at,started_at,service_name,trace_id,span_id,http_method,http_route,http_status,duration_ms,span_error'
-          + (advancedTraces ? ',parent_span_id,span_kind,span_name,environment,service_version,db_system,db_operation,error_type,db_namespace,db_collection,db_layer,operation_status' : ''))
-        .eq('project_id', req.params.id);
-      if (trace) query = query.eq('trace_id', trace);
-      else if (advancedTraces) query = query.eq('span_kind', 'SERVER');
-      const { data, error } = await query.order(trace ? 'started_at' : 'received_at', { ascending: !!trace }).limit(n);
+      const fields = 'id,received_at,started_at,service_name,trace_id,span_id,http_method,http_route,http_status,duration_ms,span_error'
+        + (advancedTraces ? ',parent_span_id,span_kind,span_name,environment,service_version,db_system,db_operation,error_type' : '');
+      const universalFields = ',db_namespace,db_collection,db_layer,operation_status';
+      function spanQuery(includeUniversal) {
+        let query = supabase.from('monitoring_spans')
+          .select(fields + (includeUniversal ? universalFields : ''))
+          .eq('project_id', req.params.id);
+        if (trace) query = query.eq('trace_id', trace);
+        else if (advancedTraces) query = query.eq('span_kind', 'SERVER');
+        return query.order(trace ? 'started_at' : 'received_at', { ascending: !!trace }).limit(n);
+      }
+      let result = await spanQuery(advancedTraces);
+      // The universal metadata migration may follow the advanced tracing rollout.
+      // Retry only for its optional columns; missing core schema still fails closed.
+      if (advancedTraces && ['42703', 'PGRST204'].includes(result.error?.code)
+          && /\b(db_namespace|db_collection|db_layer|operation_status)\b/.test(result.error.message || '')) {
+        result = await spanQuery(false);
+      }
+      const { data, error } = result;
       if (error) throw error;
       return res.json({ spans: data || [], ...(advancedTraces ? { possibly_truncated: (data || []).length === n } : {}) });
     } catch (e) { next(e); }

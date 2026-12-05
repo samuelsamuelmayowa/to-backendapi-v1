@@ -21,7 +21,7 @@ function containerConfig(id, env) {
       MemorySwap: 512 * 1024 * 1024, NanoCpus: 500000000,
       Tmpfs: { '/tmp': 'rw,nosuid,nodev,size=64m,mode=1777', '/run': 'rw,nosuid,nodev,size=8m,mode=755' },
       Mounts: [{ Type: 'volume', Source: `to-linux-home-${id}`, Target: '/home/student' }],
-      LogConfig: { Type: 'local', Config: { 'max-size': '1m', 'max-file': '1' } },
+      LogConfig: { Type: 'local', Config: { 'max-size': '1m', 'max-file': '2' } },
       Ulimits: [{ Name: 'nofile', Soft: 256, Hard: 256 }]
     }
   };
