@@ -3,6 +3,7 @@
 const METHODS = new Set(['GET','POST','PUT','PATCH','DELETE','HEAD','OPTIONS','TRACE','CONNECT','_OTHER']);
 const SYSTEMS = new Set(['mysql','postgresql','sqlite','redis','mongodb','mariadb']);
 const OPERATIONS = new Set(['SELECT','INSERT','UPDATE','DELETE','CREATE','ALTER','DROP','BEGIN','COMMIT','ROLLBACK','GET','SET','DEL','FIND','FINDONE','AGGREGATE','COUNT','PING','EXECUTE']);
+const DEEP_OPERATIONS = new Set(['INSERTONE','INSERTMANY','UPDATEONE','UPDATEMANY','DELETEONE','DELETEMANY','REPLACEONE','COUNTDOCUMENTS','ESTIMATEDDOCUMENTCOUNT','HGET','HSET','LPUSH','LRANGE','EXPIRE','TTL','MGET','MSET']);
 const ERRORS = new Set(['Error','TypeError','RangeError','SyntaxError','ReferenceError','TimeoutError','AbortError','ECONNREFUSED','ECONNRESET','ETIMEDOUT','ENOTFOUND','timeout']);
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 function attributes(input = []) {
@@ -78,24 +79,26 @@ function parseAdvancedSpans(body, projectId, now = Date.now(), options = {}) {
         const startMs = Number(start / 1000000n);
         if (end < start || end - start > 86400000000000n || startMs < now - 7 * 86400000 || Number(end / 1000000n) > now + 300000) fail('Span timestamps outside collection window');
         const logical = scope.scope?.name === '@opentelemetry/instrumentation-mongoose';
-        const kind = logical && (span.kind === 1 || span.kind === 'SPAN_KIND_INTERNAL') ? 'INTERNAL' : span.kind === 2 || span.kind === 'SPAN_KIND_SERVER' ? 'SERVER'
+        const kind = (logical || options.allowInternal) && (span.kind === 1 || span.kind === 'SPAN_KIND_INTERNAL') ? 'INTERNAL' : span.kind === 2 || span.kind === 'SPAN_KIND_SERVER' ? 'SERVER'
           : span.kind === 3 || span.kind === 'SPAN_KIND_CLIENT' ? 'CLIENT' : null;
         let method = a.get('http.request.method') ?? a.get('http.method');
         method = typeof method === 'string' && METHODS.has(method) ? method : null;
         const rawSystem = a.get('db.system.name') ?? a.get('db.system');
         const system = ({postgres:'postgresql',mongo:'mongodb'})[rawSystem] || rawSystem;
         const database = (kind === 'CLIENT' || logical) && SYSTEMS.has(system) && !method;
-        if (!kind || !method && !database) continue;
+        const internal = kind === 'INTERNAL' && !database && options.allowInternal;
+        if (!kind || !method && !database && !internal) continue;
+        if (internal) method = null;
         let status = a.get('http.response.status_code') ?? a.get('http.status_code');
         status = typeof status === 'string' && /^\d{3}$/.test(status) ? Number(status) : status;
         status = method && Number.isInteger(status) && status >= 100 && status <= 599 ? status : null;
         const rawOperation = a.get('db.operation.name') ?? a.get('db.operation');
-        const operation = database && typeof rawOperation === 'string' && OPERATIONS.has(rawOperation.toUpperCase()) ? rawOperation.toUpperCase() : database ? 'query' : null;
+        const operation = database && typeof rawOperation === 'string' && (OPERATIONS.has(rawOperation.toUpperCase()) || options.allowInternal && DEEP_OPERATIONS.has(rawOperation.toUpperCase())) ? rawOperation.toUpperCase() : database ? 'query' : null;
         const error = a.get('error.type') ?? exception;
         const errorType = typeof error === 'string' && error ? ERRORS.has(error) ? error : 'Error' : null;
         rows.push({ project_id: projectId, started_at: new Date(startMs).toISOString(), service_name: serviceName,
           trace_id: traceId, span_id: spanId, parent_span_id: parentId, span_kind: kind,
-          span_name: database ? `${system} ${operation}` : `HTTP ${kind} ${method}`,
+          span_name: database ? `${system} ${operation}` : internal ? 'Internal operation' : `HTTP ${kind} ${method}`,
           environment: ['development','staging','production','test'].includes(env) ? env : null,
           service_version: typeof version === 'string' && /^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(version) ? version : null,
           db_namespace: database && options.allowDatabaseNames ? safeIdentifier(a.get('db.namespace') ?? a.get('db.name')) : null,

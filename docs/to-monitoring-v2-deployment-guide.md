@@ -4,6 +4,8 @@ This delivery is local source code. No production deployment, migration, secret 
 
 ## Review and isolated validation
 
+The updated schema checker uses the current process environment by default: run `npm run check:monitoring-schema` in Render Shell for deployed-target evidence. Use `node scripts/checkMonitoringSchema.js --local` only to load local `.env`. It checks zero-row projections plus an owner-denied read-only investigation RPC probe; it does not validate every function body, grant, RLS rule, index, or production revision. Review `supabase/monitoring-preflight.sql` separately. The 2026-12-08 configured-target findings, safe recovery order, and current test record are in `to-monitor-engineering-roadmap.md`.
+
 Run frontend `npm test`, `npm run lint`, `npm run build`. Run backend monitoring suites including `tests/monitoringSearch.test.cjs`; run disposable PostgreSQL investigation tests. Review the testing report for exact results and gaps. Verify existing registration, ingestion and Analytics authentication remain operational on staging. No new runtime dependencies are required; the existing isolated database-test package supplies pg and embedded-postgres.
 
 ## Supabase staging, then approved production

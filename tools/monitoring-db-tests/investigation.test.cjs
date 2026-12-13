@@ -1,4 +1,5 @@
 'use strict';
+const { stopDisposablePostgres } = require('./stop-disposable-postgres.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
@@ -15,12 +16,16 @@ test('investigation migration: real PostgreSQL history, cursor ties, complete ag
   const password=randomBytes(24).toString('hex');
   const db=new EmbeddedPostgres({databaseDir,user:'postgres',password,port,persistent:true,initdbFlags:['--encoding=UTF8','--no-locale'],postgresFlags:['-h','127.0.0.1'],onLog(){},onError(){}});
   let started=false,client;
-  t.after(async()=>{await client?.end();if(started)await db.stop()});
+  t.after(async()=>{await client?.end();if(started)await stopDisposablePostgres(db)});
   await db.initialise();await db.start();started=true;
   client=new Client({host:'127.0.0.1',port,user:'postgres',password,database:'postgres'});await client.connect();
   await client.query('create role anon; create role authenticated; create role service_role bypassrls; grant usage on schema public to service_role; create role untrusted; alter default privileges grant execute on functions to untrusted;');
   const root=path.resolve(__dirname,'../..');
   for(const file of ['20261124_monitoring_v1.sql','20261125_monitoring_ingestion.sql','20261126_monitoring_dependencies.sql','20261206_monitoring_investigation.sql']) await client.query(await fs.readFile(path.join(root,'supabase/migrations',file),'utf8'));
+  // Validate the administrator catalog preflight without permitting any writes.
+  await client.query('begin read only');
+  await client.query(await fs.readFile(path.join(root,'supabase/monitoring-preflight.sql'),'utf8'));
+  await client.query('rollback');
   const a=randomUUID(), b=randomUUID(), at=new Date(Date.now()-60000).toISOString();
   await client.query("insert into public.monitoring_projects(id,owner_user_id,name) values($1,'owner-a','API'),($2,'owner-b','Other')",[a,b]);
   await client.query(`insert into public.monitoring_spans(project_id,started_at,service_name,trace_id,span_id,http_method,http_route,http_status,duration_ms,span_error)

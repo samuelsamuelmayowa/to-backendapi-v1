@@ -25,6 +25,7 @@ function fakeSupabase() {
         insert(value) { mode = 'insert'; input = value; return this; },
         update(value) { mode = 'update'; input = value; return this; },
         single() { single = true; return this; }, maybeSingle() { single = true; return this; },
+        abortSignal() { return this; },
         then(resolve, reject) {
           return Promise.resolve().then(() => {
             if (client.unavailable) return { data: null, error: { code: 'PGRST205', message: 'PRIVATE DATABASE DETAIL' } };

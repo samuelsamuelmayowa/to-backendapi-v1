@@ -170,6 +170,30 @@ function createManagementRouter({ supabase, resolveUserId, advancedTraces = proc
     } catch (e) { next(e); }
   });
 
+  router.get('/projects/:id/observability', async (req, res, next) => {
+    try {
+      if (!await ownedProject(req,res)) return;
+      if (!advancedTraces || process.env.MONITORING_OBSERVABILITY_ENABLED !== 'true') return errorResponse(res,404,'Deep observability is not enabled on this backend');
+      if(Object.keys(req.query).some(k=>!['range','environment','service','threshold'].includes(k) || typeof req.query[k]!=='string')) return errorResponse(res,400,'Unsupported observability filter');
+      const range=req.query.range || '24h', hours={'15m':.25,'1h':1,'24h':24,'7d':168}[range],threshold=Number(req.query.threshold ?? 500);
+      if(!hours || !Number.isFinite(threshold) || threshold<1 || threshold>86400000) return errorResponse(res,400,'Invalid range or slow threshold');
+      if(req.query.environment && !['development','staging','production','test'].includes(req.query.environment)) return errorResponse(res,400,'Invalid environment');
+      if(req.query.service && !/^[A-Za-z][A-Za-z0-9_.-]{0,99}$/.test(req.query.service)) return errorResponse(res,400,'Invalid service');
+      const end=new Date(),start=new Date(end.getTime()-hours*3600000);
+      const fields='project_id,started_at,duration_ms,span_error,trace_id,span_id,parent_span_id,span_kind,service_name,environment,service_version,http_method,http_route,http_status,db_system,db_operation,db_namespace,db_collection,db_layer,operation_status,error_type';
+      let query=supabase.from('monitoring_spans').select(fields).eq('project_id',req.params.id).gte('started_at',start.toISOString()).lte('started_at',end.toISOString());
+      if(req.query.environment) query=query.eq('environment',req.query.environment);
+      // Apply service after loading context so cross-service parent chains can be verified.
+      const {data,error}=await query.order('started_at',{ascending:false}).limit(1000).abortSignal(AbortSignal.timeout(12000));
+      if(error) throw error;
+      const rows=data || [],selected=req.query.service?rows.filter(r=>r.service_name===req.query.service):rows;
+      const report=require('./observability.cjs').observabilityReport(selected,threshold,rows);
+      return res.json({...report,start:start.toISOString(),end:end.toISOString(),threshold_ms:threshold,limit:1000,
+        sampled_spans:rows.length,possibly_truncated:rows.length>=1000,
+        scope:'Newest up to 1,000 captured spans across kinds in this application/window; aggregates describe this sample, not complete historical totals. Sampling, retention and missing instrumentation may omit operations.'});
+    } catch(error) {next(error);}
+  });
+
   router.get('/projects/:id/database-insights', async (req, res, next) => {
     try {
       if (!await ownedProject(req, res)) return;
@@ -241,7 +265,8 @@ function createManagementRouter({ supabase, resolveUserId, advancedTraces = proc
 }
 
 function createOtlpIngestRouter({ supabase, advancedTraces = process.env.MONITORING_ADVANCED_TRACES_ENABLED === 'true',
-  advancedIngest = advancedTraces && process.env.MONITORING_ADVANCED_TRACES_INGEST_ENABLED !== 'false' }) {
+  advancedIngest = advancedTraces && process.env.MONITORING_ADVANCED_TRACES_INGEST_ENABLED !== 'false',
+  deepSpans = process.env.MONITORING_DEEP_SPANS_ENABLED === 'true' }) {
   assertSupabase(supabase);
   const router = express.Router();
   router.post('/v1/traces', express.json({ type: 'application/json', limit: '256kb' }), async (req, res, next) => {
@@ -255,7 +280,7 @@ function createOtlpIngestRouter({ supabase, advancedTraces = process.env.MONITOR
         .select('id,project_id').eq('key_hash', hashKey(secret)).is('revoked_at', null).maybeSingle();
       if (keyError) throw keyError;
       if (!key) return errorResponse(res, 401, 'Invalid project ingestion key');
-      const spans = (advancedTraces && advancedIngest ? parseAdvancedSpans : parseOtlpHttpSpans)(req.body, key.project_id, Date.now(), {allowDatabaseNames: process.env.MONITORING_DATABASE_NAMES_ENABLED === 'true'});
+      const spans = (advancedTraces && advancedIngest ? parseAdvancedSpans : parseOtlpHttpSpans)(req.body, key.project_id, Date.now(), {allowDatabaseNames: process.env.MONITORING_DATABASE_NAMES_ENABLED === 'true', allowInternal: deepSpans});
       // Revalidate the key, enforce quota, persist spans, and update project status
       // in one transaction. Client-supplied project IDs are never trusted.
       const { data, error } = await supabase.rpc(advancedTraces && advancedIngest ? 'monitoring_ingest_spans_v2' : 'monitoring_ingest_spans', {

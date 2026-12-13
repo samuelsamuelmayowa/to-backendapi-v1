@@ -22,7 +22,7 @@ module.exports = { aggregateDatabase };
 function classifyDatabase(rows) {
  const key=r=>[r.project_id,r.trace_id,r.service_name,r.span_id].join(':');
  const index=new Map(rows.map(r=>[key(r),r]));
- const database=rows.filter(r=>r.db_system);
+ const database=rows.filter(r=>r.db_system && ['CLIENT','INTERNAL'].includes(r.span_kind));
  const ancestors=new Set();
  for(const row of database.filter(r=>r.db_layer !== 'logical' && r.span_kind !== 'INTERNAL')) {
   let parent=row.parent_span_id; const seen=new Set([row.span_id]);

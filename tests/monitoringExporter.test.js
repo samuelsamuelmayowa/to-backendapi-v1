@@ -48,3 +48,40 @@ test('official auto-instrumentation exports real Express HTTP spans as compatibl
   assert.ok(spans.spans.some(span => span.http_route === '/products' && span.http_method === 'GET' && span.service_name === 'shopping-api'));
   assert.ok(f.supabase.rows.monitoring_spans.every(span => span.project_id === project.id));
 });
+
+
+test('privacy preload partitions distinct resources and preserves approved scopes', () => {
+  const previous = process.env.OTEL_SDK_DISABLED;
+  process.env.OTEL_SDK_DISABLED = 'true';
+  try {
+    const { partitionSpans } = require('../examples/monitoring-node/monitoring-preload.cjs');
+    const span = (service, environment, scope) => ({
+      resource: { attributes: { 'service.name': service, 'deployment.environment.name': environment, secret: 'PRIVATE_RESOURCE' } },
+      instrumentationScope: { name: scope, version: 'PRIVATE_VERSION' },
+      attributes: { 'http.method': 'GET', 'http.url': 'PRIVATE_URL' },
+      spanContext: () => ({ traceId: 'a'.repeat(32), spanId: 'b'.repeat(16), traceFlags: 1 }),
+      kind: 1, status: { code: 1 }, events: [], links: [],
+    });
+    const http = '@opentelemetry/instrumentation-http';
+    const express = '@opentelemetry/instrumentation-express';
+    const inputs = [
+      span('api', 'test', http),
+      span('api', 'test', express),
+      span('api', 'staging', 'PRIVATE_SCOPE'),
+      ...Array.from({length: 9}, (_, index) => span('worker-' + index, 'test', http)),
+    ];
+    const batches = partitionSpans(inputs);
+    assert.deepEqual(batches.map(batch => new Set(batch.map(item => item.resource)).size), [10, 1]);
+    assert.equal(batches.flat().length, inputs.length);
+    const [first, second, third] = batches[0];
+    assert.equal(first.resource, second.resource);
+    assert.notEqual(first.resource, third.resource);
+    assert.equal(third.resource.attributes['deployment.environment.name'], 'staging');
+    assert.deepEqual([first, second, third].map(item => item.instrumentationScope.name), [http, express, 'to-monitoring-safe-export']);
+    assert.ok(!JSON.stringify(batches).includes('PRIVATE_'));
+    assert.deepEqual(partitionSpans(Array(101).fill(inputs[0])).map(batch => batch.length), [100, 1]);
+  } finally {
+    if (previous === undefined) delete process.env.OTEL_SDK_DISABLED;
+    else process.env.OTEL_SDK_DISABLED = previous;
+  }
+});

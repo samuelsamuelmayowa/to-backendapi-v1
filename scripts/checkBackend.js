@@ -3,7 +3,7 @@
 // modules, connecting databases, starting schedulers or calling providers.
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const files = ['api/index.js','routes/monitoring.js','monitoring-api.cjs','otlp-parser.cjs','advanced-otlp-parser.cjs',
+const files = ['api/index.js','routes/monitoring.js','monitoring-api.cjs','monitoring-diagnostics.cjs','observability.cjs','database-insights.cjs','otlp-parser.cjs','advanced-otlp-parser.cjs',
   'services/database.js','routes/auth.js','middleware/requestCookies.js','middleware/sessionCookie.js',
   'routes/linuxLab.js','services/linuxLabClient.js','linux-runner/server.js','linux-runner/docker.js','linux-runner/workspaces.js','linux-runner/storage.js',
   'model/LinuxWorkspace.js','services/linuxWorkspaceStore.js','services/linuxWorkspaceService.js','services/linuxSimulator.mjs',

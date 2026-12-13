@@ -1,6 +1,7 @@
 'use strict';
 // Never loads .env or accepts a remote URL. A new localhost PostgreSQL cluster is
 // created for each run. Supabase roles are modeled; this is NOT a Supabase stack.
+const { stopDisposablePostgres } = require('./stop-disposable-postgres.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
@@ -42,7 +43,7 @@ test('both Monitoring migrations on a disposable real PostgreSQL database', { ti
   // a caller-supplied path. The cluster is stopped even when an assertion fails.
   t.after(async () => {
     await Promise.allSettled([...clients].map(client => client.end()));
-    if (started) await database.stop();
+    if (started) await stopDisposablePostgres(database);
   });
   await database.initialise();
   await database.start(); started = true;

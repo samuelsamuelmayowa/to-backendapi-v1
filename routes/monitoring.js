@@ -4,26 +4,26 @@ const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { requireSession, requireTrustedOrigin } = require('../middleware/sessionCookie');
 const { createManagementRouter, createOtlpIngestRouter } = require('../monitoring-api.cjs');
+const { storageDiagnostic } = require('../monitoring-diagnostics.cjs');
 
 function monitoringError(error, req, res, next) {
   if (res.headersSent) return next(error);
+  res.set('Cache-Control', 'no-store');
   const status = error.status || error.statusCode;
   if (error.type === 'entity.too.large') return res.status(413).json({ error: 'Request body exceeds the endpoint size limit' });
   if (error.type === 'entity.parse.failed') return res.status(400).json({ error: 'Malformed JSON request body' });
-  if (status >= 400 && status < 500) return res.status(status).json({ error: error.message });
+  if (status >= 400 && status < 500 && !error.code) return res.status(status).json({ error: error.message });
   // Do not expose SQL, database URLs, or provider error details to the caller.
-  const schemaMissing = ['PGRST202', 'PGRST204', 'PGRST205', '42P01', '42703'].includes(error.code);
-  res.set('Retry-After', '30');
-  return res.status(503).json({ error: schemaMissing
-    ? 'Monitoring storage is not ready. The administrator must review and apply the Monitoring migrations.'
-    : 'Monitoring storage is temporarily unavailable. Please retry shortly.' });
+  const diagnostic = storageDiagnostic(error);
+  if (diagnostic.retryable) res.set('Retry-After', '30');
+  return res.status(503).json(diagnostic);
 }
 
-function createMonitoringRoutes({ getSupabase = () => require('../config/supabaseAdmin'), advancedTraces, advancedIngest } = {}) {
+function createMonitoringRoutes({ getSupabase = () => require('../config/supabaseAdmin'), advancedTraces, advancedIngest, deepSpans } = {}) {
   function lazy(factory) {
     let router;
     return (req, res, next) => {
-      try { router ||= factory({ supabase: getSupabase(), resolveUserId: request => request.authClaims?.userId, advancedTraces, advancedIngest }); }
+      try { router ||= factory({ supabase: getSupabase(), resolveUserId: request => request.authClaims?.userId, advancedTraces, advancedIngest, deepSpans }); }
       catch (error) { return next(error); }
       return router(req, res, next);
     };
