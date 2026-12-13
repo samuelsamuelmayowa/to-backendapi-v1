@@ -94,3 +94,4 @@ do $$ declare r record; begin
 end $$;
 grant execute on function public.monitoring_investigate_v1(uuid,text,jsonb,integer,jsonb,text) to service_role;
 commit;
+

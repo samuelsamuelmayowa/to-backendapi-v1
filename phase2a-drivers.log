@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: controlled http: private export, receiver ingestion and trace correlation
+ok 1 - controlled http: private export, receiver ingestion and trace correlation
+  ---
+  duration_ms: 19992.9914
+  type: 'test'
+  ...
+# {"mode":"http","node":"v22.23.3","versions":{"@opentelemetry/auto-instrumentations-node":"0.83.1","@opentelemetry/sdk-node":"0.301.2","@opentelemetry/instrumentation-mongodb":"0.78.0","@opentelemetry/instrumentation-mongoose":"0.71.0","mongodb":"6.21.0","mongoose":"8.19.2","mysql2":"3.16.0"},"stored":1,"productionRequests":0,"privateFieldsExported":false}
+# Subtest: controlled mysql2: private export, receiver ingestion and trace correlation
+ok 2 - controlled mysql2: private export, receiver ingestion and trace correlation
+  ---
+  duration_ms: 43040.4707
+  type: 'test'
+  ...
+# {"mode":"mysql2","node":"v22.23.3","versions":{"@opentelemetry/auto-instrumentations-node":"0.83.1","@opentelemetry/sdk-node":"0.301.2","@opentelemetry/instrumentation-mongodb":"0.78.0","@opentelemetry/instrumentation-mongoose":"0.71.0","mongodb":"6.21.0","mongoose":"8.19.2","mysql2":"3.16.0"},"stored":2,"productionRequests":0,"privateFieldsExported":false}
+# Subtest: controlled mongodb: private export, receiver ingestion and trace correlation
+ok 3 - controlled mongodb: private export, receiver ingestion and trace correlation
+  ---
+  duration_ms: 64641.6753
+  type: 'test'
+  ...
+# {"mode":"mongodb","node":"v22.23.3","versions":{"@opentelemetry/auto-instrumentations-node":"0.83.1","@opentelemetry/sdk-node":"0.301.2","@opentelemetry/instrumentation-mongodb":"0.78.0","@opentelemetry/instrumentation-mongoose":"0.71.0","mongodb":"6.21.0","mongoose":"8.19.2","mysql2":"3.16.0"},"stored":4,"productionRequests":0,"privateFieldsExported":false}
+# Subtest: controlled mongoose: private export, receiver ingestion and trace correlation
+not ok 4 - controlled mongoose: private export, receiver ingestion and trace correlation
+  ---
+  duration_ms: 49912.3099
+  type: 'test'
+  location: 'C:\\ClientApps\\JOINAPPTO\\to-backendapi-v1\\tools\\monitoring-integration-tests\\integrations.test.cjs:12:59'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(rows.some(s=>s.span_kind==='SERVER'&&s.trace_id===row.trace_id))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (C:\ClientApps\JOINAPPTO\to-backendapi-v1\tools\monitoring-integration-tests\integrations.test.cjs:46:250)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 182661.231

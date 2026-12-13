@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: controlled mongoose: private export, receiver ingestion and trace correlation
+ok 1 - controlled mongoose: private export, receiver ingestion and trace correlation
+  ---
+  duration_ms: 52371.9718
+  type: 'test'
+  ...
+# {"mode":"mongoose","node":"v22.23.3","versions":{"@opentelemetry/auto-instrumentations-node":"0.83.1","@opentelemetry/sdk-node":"0.301.2","@opentelemetry/instrumentation-mongodb":"0.78.0","@opentelemetry/instrumentation-mongoose":"0.71.0","mongodb":"6.21.0","mongoose":"8.19.2","mysql2":"3.16.0"},"stored":6,"productionRequests":0,"privateFieldsExported":false}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61660.3698

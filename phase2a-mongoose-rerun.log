@@ -1,0 +1,32 @@
+TAP version 13
+# Subtest: controlled mongoose: private export, receiver ingestion and trace correlation
+not ok 1 - controlled mongoose: private export, receiver ingestion and trace correlation
+  ---
+  duration_ms: 85028.4625
+  type: 'test'
+  location: 'C:\\ClientApps\\JOINAPPTO\\to-backendapi-v1\\tools\\monitoring-integration-tests\\integrations.test.cjs:12:59'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /^(FIND|SELECT|query)$/. Input:
+    
+    'FINDONE'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'FINDONE'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (C:\ClientApps\JOINAPPTO\to-backendapi-v1\tools\monitoring-integration-tests\integrations.test.cjs:46:250)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91352.09
