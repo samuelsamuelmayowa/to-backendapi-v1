@@ -90,6 +90,7 @@ app.use("/api/splunk-alerts", require("../routes/splunkAlerts"));
 app.use("/api/market-data", marketDataRoutes);
 app.use('/api/linux-lab', require('../routes/linuxLab').createLinuxLabRouter());
 app.use('/api/linux-course', require('../routes/linuxCourse'));
+app.use('/api/lessons', require('../routes/lessons'));
 // app.use("/api/jobs", jobsRoutes);
 app.use(
   "/api/jobs",

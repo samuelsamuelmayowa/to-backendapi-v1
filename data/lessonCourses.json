@@ -1,0 +1,446 @@
+{
+  "splunk": {
+    "id": "splunk",
+    "title": "Splunk Training",
+    "orientation": {
+      "video": {
+        "id": "orientation-intro",
+        "title": "Splunk Orientation — Introduction",
+        "url": "https://player.vimeo.com/video/1241993536"
+      },
+      "slides": {
+        "powerpoint": "/course-materials/TO_Analytics_Splunk_Orientation_2026.pptx",
+        "pdf": "/course-materials/TO_Analytics_Splunk_Orientation_2026.pdf"
+      },
+      "url": "https://www.to-analytics.com/splunk-orientation"
+    },
+    "links": {
+      "server": "https://a.co/d/0dqtgNco",
+      "developerProgram": "https://dev.splunk.com/developer-program/"
+    },
+    "lessons": [
+      {
+        "id": "oct26-class-01",
+        "number": 1,
+        "date": "2027-01-09",
+        "title": "Proxmox and virtual machines",
+        "description": "Install Proxmox VE, build eight Linux virtual machines, configure networking and record recovery snapshots.",
+        "evidence": "VM inventory, IP map, SSH tests and restore procedure.",
+        "tasks": [
+          "Install Proxmox and configure a network bridge",
+          "Create eight Linux VMs with unique hostnames",
+          "Set up SSH, updates and recovery snapshots"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      },
+      {
+        "id": "oct26-class-02",
+        "number": 2,
+        "date": "2027-01-16",
+        "title": "Distributed Splunk architecture",
+        "description": "Assign Splunk Enterprise and Universal Forwarder roles and configure a working indexer cluster.",
+        "evidence": "Cluster health evidence, searchable test events and forwarder connectivity.",
+        "tasks": [
+          "Install CM1, IDX1–IDX3, SH1, MC1 and UF1–UF2",
+          "Configure replication factor 2 and search factor 2",
+          "Connect licensing, deployment and monitoring services"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      },
+      {
+        "id": "oct26-class-03",
+        "number": 3,
+        "date": "2027-01-23",
+        "title": "Forwarders and data onboarding",
+        "description": "Use forwarder configuration apps to collect Linux, network, web and game data; validate event metadata.",
+        "evidence": "Input inventory and validation searches for os, network and gamelog.",
+        "tasks": [
+          "Create forwarder deployment apps",
+          "Onboard OS, network and game-log datasets",
+          "Validate timestamps, host, source and sourcetype"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      },
+      {
+        "id": "oct26-class-04",
+        "number": 4,
+        "date": "2027-01-30",
+        "title": "SPL and field knowledge",
+        "description": "Practice efficient searches, extractions, lookups, calculated fields and reusable knowledge objects.",
+        "evidence": "Search workbook with expected results and object permissions.",
+        "tasks": [
+          "Use search, where, eval, stats and timechart",
+          "Practice rex, spath and lookups",
+          "Build macros, tags and event types"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      },
+      {
+        "id": "oct26-class-05",
+        "number": 5,
+        "date": "2027-02-06",
+        "title": "Dashboard Studio and reports",
+        "description": "Build OS, Network and Game Activity dashboards with tokens, filters and drilldowns.",
+        "evidence": "Three tested, shared dashboards and reusable report searches.",
+        "tasks": [
+          "Build three dashboards",
+          "Add tokens, inputs and drilldowns",
+          "Test panels and empty-result behavior"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      },
+      {
+        "id": "oct26-class-06",
+        "number": 6,
+        "date": "2027-02-13",
+        "title": "Alerts, CIM and security use cases",
+        "description": "Create scheduled alerts, map data to CIM and document a detection use case.",
+        "evidence": "Tested alert, CIM checklist and detection explanation.",
+        "tasks": [
+          "Schedule and test an alert",
+          "Map events and fields to CIM",
+          "Explain detection false positives"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      },
+      {
+        "id": "oct26-class-07",
+        "number": 7,
+        "date": "2027-02-20",
+        "title": "Administration and automation",
+        "description": "Manage user roles, index access, configuration precedence, deployment apps and read-only REST inventory.",
+        "evidence": "Least-privilege role, versioned configuration app and rollback plan.",
+        "tasks": [
+          "Review RBAC and knowledge-object sharing",
+          "Use btool and configuration apps",
+          "Document changes and a rollback procedure"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      },
+      {
+        "id": "oct26-class-08",
+        "number": 8,
+        "date": "2027-02-27",
+        "title": "Health, performance and recovery",
+        "description": "Investigate cluster health, slow SPL, queues and storage, then complete a controlled failure/recovery drill.",
+        "evidence": "Failure-drill report and troubleshooting runbook.",
+        "tasks": [
+          "Use Monitoring Console, _internal and _audit",
+          "Review slow searches and storage pressure",
+          "Test indexer recovery in the lab"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      },
+      {
+        "id": "oct26-class-09",
+        "number": 9,
+        "date": "2027-03-06",
+        "title": "Modern Splunk capabilities",
+        "description": "Explore SPL2 alongside SPL, AI-assisted query review and modern data pipelines when access permits.",
+        "evidence": "One SPL2 example and a short platform-boundary explanation.",
+        "tasks": [
+          "Compare a simple SPL and SPL2 search",
+          "Review generated searches before execution",
+          "Explore Edge Processor and OpenTelemetry concepts"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      },
+      {
+        "id": "oct26-class-10",
+        "number": 10,
+        "date": "2027-03-13",
+        "title": "Capstone demonstration",
+        "description": "Present a working eight-VM Splunk environment with dashboards, alerts, recovery evidence and operations documentation.",
+        "evidence": "Architecture diagram, sanitized configurations, searches and final runbook.",
+        "tasks": [
+          "Demonstrate working data and dashboards",
+          "Explain alert and recovery evidence",
+          "Submit a usable operating runbook"
+        ],
+        "time": "8:00 AM Eastern",
+        "videos": [],
+        "docs": []
+      }
+    ],
+    "checklist": [
+      {
+        "id": "study",
+        "label": "Set a Power User study plan and contact the instructor with questions."
+      },
+      {
+        "id": "splunk-account",
+        "label": "Create a Splunk account and confirm download access."
+      },
+      {
+        "id": "server",
+        "label": "Obtain a personal lab server and verify its specifications."
+      },
+      {
+        "id": "network",
+        "label": "Prepare wired networking, a laptop, USB media and an IP/hostname plan."
+      },
+      {
+        "id": "license",
+        "label": "Confirm a legitimate Splunk license covering the hands-on lab period."
+      },
+      {
+        "id": "backup",
+        "label": "Back up existing data before installing Proxmox on the chosen disk."
+      }
+    ],
+    "certifications": [
+      {
+        "id": "power-user",
+        "title": "Splunk Core Certified Power User",
+        "date": "2026-11-28",
+        "topic": "SPL, fields, knowledge objects and data models",
+        "description": "Study using the official objectives, then schedule and complete the actual exam separately."
+      },
+      {
+        "id": "admin",
+        "title": "Splunk Enterprise Certified Admin",
+        "date": "2026-12-19",
+        "topic": "System administration and data administration",
+        "description": "Power User comes first in this cohort plan. Confirm current exam prerequisites and policies with the provider."
+      }
+    ],
+    "milestones": [
+      {
+        "id": "orientation",
+        "date": "2026-10-31",
+        "title": "Cohort orientation",
+        "kind": "orientation",
+        "detail": "8:00–10:00 AM Eastern"
+      },
+      {
+        "id": "power-user",
+        "date": "2026-11-28",
+        "title": "Power User deadline",
+        "kind": "deadline",
+        "detail": "Certification target; book exam separately"
+      },
+      {
+        "id": "admin",
+        "date": "2026-12-19",
+        "title": "Enterprise Admin deadline",
+        "kind": "deadline",
+        "detail": "Certification target; book exam separately"
+      },
+      {
+        "id": "readiness",
+        "date": "2027-01-08",
+        "title": "Lab readiness check",
+        "kind": "reminder",
+        "detail": "Suggested preparation reminder, not a class"
+      },
+      {
+        "id": "oct26-class-01",
+        "date": "2027-01-09",
+        "title": "01 · Proxmox and virtual machines",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      },
+      {
+        "id": "oct26-class-02",
+        "date": "2027-01-16",
+        "title": "02 · Distributed Splunk architecture",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      },
+      {
+        "id": "oct26-class-03",
+        "date": "2027-01-23",
+        "title": "03 · Forwarders and data onboarding",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      },
+      {
+        "id": "oct26-class-04",
+        "date": "2027-01-30",
+        "title": "04 · SPL and field knowledge",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      },
+      {
+        "id": "oct26-class-05",
+        "date": "2027-02-06",
+        "title": "05 · Dashboard Studio and reports",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      },
+      {
+        "id": "oct26-class-06",
+        "date": "2027-02-13",
+        "title": "06 · Alerts, CIM and security use cases",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      },
+      {
+        "id": "oct26-class-07",
+        "date": "2027-02-20",
+        "title": "07 · Administration and automation",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      },
+      {
+        "id": "oct26-class-08",
+        "date": "2027-02-27",
+        "title": "08 · Health, performance and recovery",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      },
+      {
+        "id": "oct26-class-09",
+        "date": "2027-03-06",
+        "title": "09 · Modern Splunk capabilities",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      },
+      {
+        "id": "oct26-class-10",
+        "date": "2027-03-13",
+        "title": "10 · Capstone demonstration",
+        "kind": "class",
+        "detail": "8:00 AM Eastern"
+      }
+    ],
+    "vmRoles": [
+      {
+        "name": "CM1",
+        "role": "Cluster manager",
+        "count": 1,
+        "cpu": 2,
+        "ram": 4,
+        "disk": 40
+      },
+      {
+        "name": "IDX1–IDX3",
+        "role": "Indexers — data storage and replication",
+        "count": 3,
+        "cpu": 4,
+        "ram": 8,
+        "disk": 120
+      },
+      {
+        "name": "SH1",
+        "role": "Search head — searches and dashboards",
+        "count": 1,
+        "cpu": 4,
+        "ram": 8,
+        "disk": 60
+      },
+      {
+        "name": "MC1",
+        "role": "Deployment / licensing / monitoring",
+        "count": 1,
+        "cpu": 2,
+        "ram": 6,
+        "disk": 60
+      },
+      {
+        "name": "UF1–UF2",
+        "role": "Universal Forwarders — log collection",
+        "count": 2,
+        "cpu": 1,
+        "ram": 2,
+        "disk": 20
+      }
+    ],
+    "assignments": []
+  },
+  "stock-options": {
+    "id": "stock-options",
+    "title": "Stock & Options Mastery",
+    "completeAtWatched": 0.9,
+    "lessons": [
+      {
+        "id": "stock-week1",
+        "title": "Week 1 — Introduction to the Stock Market",
+        "videos": [
+          {
+            "id": "stock-v1",
+            "title": "Understanding How The Stock Market Works",
+            "url": "https://player.vimeo.com/video/1225104800"
+          }
+        ],
+        "docs": [
+          {
+            "id": "stock-d1",
+            "title": "Stocks and Shares Guide",
+            "url": "https://drive.google.com/file/d/1JBX4RqczU1B0GZ2YV3zpyCvBuXTs4YOc/preview"
+          }
+        ],
+        "number": 1,
+        "description": "Understand stocks, shares, exchanges, market participants and how the stock market operates."
+      },
+      {
+        "id": "stock-week2",
+        "title": "week 2 - Penny Stocks trading",
+        "videos": [
+          {
+            "id": "stock-v2",
+            "title": "Calls vs Puts Explained",
+            "url": "https://player.vimeo.com/video/1227099002"
+          }
+        ],
+        "docs": [
+          {
+            "id": "stock-d2",
+            "title": "Options Trading Notes",
+            "url": "https://docs.google.com/presentation/d/1JBX4RqczU1B0GZ2YV3zpyCvBuXTs4YOc/preview"
+          }
+        ],
+        "number": 2,
+        "description": "Learn calls, puts, contracts, strike prices, expiration dates and foundational options strategies."
+      },
+      {
+        "id": "stock-week3",
+        "title": "Week 3 — Technical Analysis & Indicators",
+        "videos": [
+          {
+            "id": "stock-v2",
+            "title": "Calls vs Puts Explained",
+            "url": "https://player.vimeo.com/video/1228532691"
+          }
+        ],
+        "docs": [
+          {
+            "id": "stock-d2",
+            "title": "WEBULL APP TUTORIAL",
+            "url": "https://docs.google.com/presentation/d/1P4cxP8rw-ywUsIZSD9koBpZ7My5Vu9Uu/edit?usp=sharing&ouid=104718481266065502968&rtpof=true&sd=true"
+          }
+        ],
+        "number": 3,
+        "description": "Study candlestick patterns, market structure, RSI, MACD and common trading indicators."
+      }
+    ],
+    "checklist": [],
+    "assignments": [
+      {
+        "id": "stock-assignment1",
+        "title": "Stock Assignment",
+        "description": "Complete the stock-market analysis exercise using the instructions in the assignment document.",
+        "url": "https://drive.google.com/file/d/1dPYZ8xpWx1HysKzDlurrya0O4LN7H13_/view?usp=sharing",
+        "status": "available"
+      }
+    ]
+  }
+}
