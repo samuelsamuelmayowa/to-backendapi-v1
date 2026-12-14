@@ -1,0 +1,156 @@
+TAP version 13
+# Phase2A: isolated PostgreSQL ready
+# Phase2A: local migration chain applied
+# Phase2A receiver status 200
+# Phase2A receiver status 200
+# Phase2A stored evidence [
+#   {
+#     kind: 'SERVER',
+#     route: '/retained',
+#     system: null,
+#     service: 'preexisting'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'SERVER',
+#     route: '/ok',
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'SERVER',
+#     route: '/failure',
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'SERVER',
+#     route: '/slow',
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'CLIENT',
+#     route: null,
+#     system: 'postgresql',
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'CLIENT',
+#     route: null,
+#     system: 'postgresql',
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'CLIENT',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'CLIENT',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'SERVER',
+#     route: '/deep',
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   }
+# ]
+# Phase2A receiver status 401
+# Subtest: Phase 2A: real PostgreSQL, internal and outbound HTTP/fetch operations persist with verified parent chains
+ok 1 - Phase 2A: real PostgreSQL, internal and outbound HTTP/fetch operations persist with verified parent chains
+  ---
+  duration_ms: 69993.1663
+  type: 'test'
+  ...
+# Real HTTP success/500/250ms-delay plus manual INTERNAL exception, PostgreSQL SELECT, Node HTTP and fetch 502; safe exporter; actual loopback PostgreSQL persistence and RPCs. Management projection uses the fixture adapter, not hosted PostgREST. Zero production requests.
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80413.7361

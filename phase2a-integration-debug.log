@@ -1,0 +1,65 @@
+TAP version 13
+# The files belonging to this database system will be owned by user "fpasa".
+# This user must also own the server process.
+# The database cluster will be initialized with locale "C".
+# The default text search configuration will be set to "english".
+# Data page checksums are disabled.
+# fixing permissions on existing directory C:/ClientApps/JOINAPPTO/to-backendapi-v1/tools/monitoring-db-tests/.data/phase2a-h7ABLV ...
+# ok
+# creating subdirectories ...
+# ok
+# selecting dynamic shared memory implementation ... windows
+# selecting default "max_connections" ...
+# 100
+# selecting default "shared_buffers" ...
+# 128MB
+# selecting default time zone ...
+# Pacific/Kiritimati
+# creating configuration files ...
+# ok
+# running bootstrap script ...
+# ok
+# performing post-bootstrap initialization ...
+# ok
+# syncing data to disk ...
+# ok
+# Success. You can now start the database server using:
+#     ^"C^:^\\ClientApps^\\JOINAPPTO^\\to^-backendapi^-v1^\\tools^\\monitoring^-db^-tests^\\node^_modules^\\^@embedded^-postgres^\\windows^-x64^\\native^\\bin^\\pg^_ctl^" -D ^"C^:^\\ClientApps^\\JOINAPPTO^\\to^-backendapi^-v1^\\tools^\\monitoring^-db^-tests^\\^.data^\\phase2a^-h7ABLV^" -l logfile start
+# 2026-12-13 06:35:26.087 +14 [17504] LOG:  starting PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit
+# 2026-12-13 06:35:26.106 +14 [17504] LOG:  listening on IPv4 address "127.0.0.1", port 59117
+# 2026-12-13 06:35:26.837 +14 [19868] LOG:  database system was shut down at 2026-12-13 06:34:34 +14
+# 2026-12-13 06:35:27.289 +14 [17504] LOG:  database system is ready to accept connections
+# Phase2A: isolated PostgreSQL ready
+# Phase2A: local migration chain applied
+# Subtest: Phase 2A: real PostgreSQL, internal and outbound HTTP/fetch operations persist with verified parent chains
+not ok 1 - Phase 2A: real PostgreSQL, internal and outbound HTTP/fetch operations persist with verified parent chains
+  ---
+  duration_ms: 176999.906
+  type: 'test'
+  location: 'C:\\ClientApps\\JOINAPPTO\\to-backendapi-v1\\tools\\monitoring-db-tests\\phase2a.test.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\ClientApps\JOINAPPTO\to-backendapi-v1\tools\monitoring-db-tests\phase2a.test.cjs:112:45)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189117.9356

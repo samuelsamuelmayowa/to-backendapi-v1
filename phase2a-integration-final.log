@@ -1,0 +1,35 @@
+TAP version 13
+# Phase2A: isolated PostgreSQL ready
+# Phase2A: local migration chain applied
+# Subtest: Phase 2A: real PostgreSQL, internal and outbound HTTP/fetch operations persist with verified parent chains
+not ok 1 - Phase 2A: real PostgreSQL, internal and outbound HTTP/fetch operations persist with verified parent chains
+  ---
+  duration_ms: 109082.7042
+  type: 'test'
+  location: 'C:\\ClientApps\\JOINAPPTO\\to-backendapi-v1\\tools\\monitoring-db-tests\\phase2a.test.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\ClientApps\JOINAPPTO\to-backendapi-v1\tools\monitoring-db-tests\phase2a.test.cjs:112:45)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121219.6821

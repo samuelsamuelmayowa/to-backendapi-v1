@@ -1,0 +1,75 @@
+TAP version 13
+# Phase2A: isolated PostgreSQL ready
+# Phase2A: local migration chain applied
+# Phase2A receiver status 413
+# Phase2A receiver status 200
+# Phase2A stored evidence [
+#   {
+#     kind: 'SERVER',
+#     route: '/retained',
+#     system: null,
+#     service: 'preexisting'
+#   },
+#   {
+#     kind: 'CLIENT',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'CLIENT',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'SERVER',
+#     route: '/deep',
+#     system: null,
+#     service: 'phase1b-http-test'
+#   },
+#   {
+#     kind: 'INTERNAL',
+#     route: null,
+#     system: null,
+#     service: 'phase1b-http-test'
+#   }
+# ]
+# Subtest: Phase 2A: real PostgreSQL, internal and outbound HTTP/fetch operations persist with verified parent chains
+not ok 1 - Phase 2A: real PostgreSQL, internal and outbound HTTP/fetch operations persist with verified parent chains
+  ---
+  duration_ms: 114180.4224
+  type: 'test'
+  location: 'C:\\ClientApps\\JOINAPPTO\\to-backendapi-v1\\tools\\monitoring-db-tests\\phase2a.test.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\ClientApps\JOINAPPTO\to-backendapi-v1\tools\monitoring-db-tests\phase2a.test.cjs:115:45)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 125047.9154

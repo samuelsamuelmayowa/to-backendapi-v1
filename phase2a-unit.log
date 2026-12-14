@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: trace reads tolerate missing universal metadata while preserving scope and core schema errors
+ok 1 - trace reads tolerate missing universal metadata while preserving scope and core schema errors
+  ---
+  duration_ms: 3835.882
+  type: 'test'
+  ...
+# Subtest: projects correlated HTTP and DB dependencies to fixed safe fields
+ok 2 - projects correlated HTTP and DB dependencies to fixed safe fields
+  ---
+  duration_ms: 3.7546
+  type: 'test'
+  ...
+# Subtest: handles legacy DB attributes without ever deriving operations from SQL
+ok 3 - handles legacy DB attributes without ever deriving operations from SQL
+  ---
+  duration_ms: 2.68
+  type: 'test'
+  ...
+# Subtest: normalizes opaque routes and omits unsupported span kinds and DB systems
+ok 4 - normalizes opaque routes and omits unsupported span kinds and DB systems
+  ---
+  duration_ms: 1.3955
+  type: 'test'
+  ...
+# Subtest: rejects malformed scalar/duplicate/excess attributes, events, IDs, times and batches
+ok 5 - rejects malformed scalar/duplicate/excess attributes, events, IDs, times and batches
+  ---
+  duration_ms: 195.9602
+  type: 'test'
+  ...
+# Subtest: accepts and discards bounded official SDK resource arrays
+ok 6 - accepts and discards bounded official SDK resource arrays
+  ---
+  duration_ms: 2.6082
+  type: 'test'
+  ...
+# Subtest: advanced receiver uses existing auth, project scope, revocation, quotas and safe reads
+ok 7 - advanced receiver uses existing auth, project scope, revocation, quotas and safe reads
+  ---
+  duration_ms: 488.7917
+  type: 'test'
+  ...
+# Subtest: default receiver preserves old RPC/server-only behavior; missing advanced schema fails closed
+ok 8 - default receiver preserves old RPC/server-only behavior; missing advanced schema fails closed
+  ---
+  duration_ms: 212.0876
+  type: 'test'
+  ...
+# Subtest: collection rollback retains advanced read support while using legacy server-only ingestion
+ok 9 - collection rollback retains advanced read support while using legacy server-only ingestion
+  ---
+  duration_ms: 181.6618
+  type: 'test'
+  ...
+# Subtest: linear interpolated percentiles, mean, unknown outcomes and strict slow threshold
+ok 10 - linear interpolated percentiles, mean, unknown outcomes and strict slow threshold
+  ---
+  duration_ms: 13.0183
+  type: 'test'
+  ...
+# Subtest: authorized project-scoped bounded trends, filters, retention and rollout gate
+ok 11 - authorized project-scoped bounded trends, filters, retention and rollout gate
+  ---
+  duration_ms: 2465.9655
+  type: 'test'
+  ...
+# Subtest: general INTERNAL spans are explicit opt-in, sanitized and preserve parent IDs
+ok 12 - general INTERNAL spans are explicit opt-in, sanitized and preserve parent IDs
+  ---
+  duration_ms: 62.9155
+  type: 'test'
+  ...
+# Subtest: database leaf counting traverses internal parents and only proves complete HTTP parent chains
+ok 13 - database leaf counting traverses internal parents and only proves complete HTTP parent chains
+  ---
+  duration_ms: 12.5102
+  type: 'test'
+  ...
+# Subtest: error fingerprints separate HTTP categories and preserve counts/timestamps without 304 errors or invented messages
+ok 14 - error fingerprints separate HTTP categories and preserve counts/timestamps without 304 errors or invented messages
+  ---
+  duration_ms: 272.8031
+  type: 'test'
+  ...
+# Subtest: new read API enforces owner scope, flags, filtering, caps and safe metadata
+ok 15 - new read API enforces owner scope, flags, filtering, caps and safe metadata
+  ---
+  duration_ms: 3242.9518
+  type: 'test'
+  ...
+# Subtest: current and legacy database metadata is opt-in, bounded and excludes private content
+ok 16 - current and legacy database metadata is opt-in, bounded and excludes private content
+  ---
+  duration_ms: 364.0964
+  type: 'test'
+  ...
+# Subtest: logical ODM and nested driver spans preserve evidence but count only physical leaves within project and trace
+ok 17 - logical ODM and nested driver spans preserve evidence but count only physical leaves within project and trace
+  ---
+  duration_ms: 8.8827
+  type: 'test'
+  ...
+# Subtest: privacy exporter rejects query contents, identifiers, records, credentials, events and raw errors before ingestion
+ok 18 - privacy exporter rejects query contents, identifiers, records, credentials, events and raw errors before ingestion
+  ---
+  duration_ms: 121.4081
+  type: 'test'
+  ...
+# Subtest: normalizes safe HTTP metadata and preserves timing/context without query strings
+ok 19 - normalizes safe HTTP metadata and preserves timing/context without query strings
+  ---
+  duration_ms: 5.1349
+  type: 'test'
+  ...
+# Subtest: downloadable preload is identical to tested canonical source
+ok 20 - downloadable preload is identical to tested canonical source
+  ---
+  duration_ms: 108.0002
+  type: 'test'
+  ...
+# Subtest: deep INTERNAL collection is explicit, keeps only generic labels and sanitizes exception types
+ok 21 - deep INTERNAL collection is explicit, keeps only generic labels and sanitizes exception types
+  ---
+  duration_ms: 2.2847
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98341.8612
