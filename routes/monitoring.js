@@ -19,11 +19,11 @@ function monitoringError(error, req, res, next) {
   return res.status(503).json(diagnostic);
 }
 
-function createMonitoringRoutes({ getSupabase = () => require('../config/supabaseAdmin'), advancedTraces, advancedIngest, deepSpans } = {}) {
+function createMonitoringRoutes({ getSupabase = () => require('../config/supabaseAdmin'), advancedTraces, advancedIngest, deepSpans, logExplorer, logIngestion, logMessages, serviceMap, dependencyNames, deployments } = {}) {
   function lazy(factory) {
     let router;
     return (req, res, next) => {
-      try { router ||= factory({ supabase: getSupabase(), resolveUserId: request => request.authClaims?.userId, advancedTraces, advancedIngest, deepSpans }); }
+      try { router ||= factory({ supabase: getSupabase(), resolveUserId: request => request.authClaims?.userId, advancedTraces, advancedIngest, deepSpans, logExplorer, logIngestion, logMessages, serviceMap, dependencyNames, deployments }); }
       catch (error) { return next(error); }
       return router(req, res, next);
     };
@@ -37,8 +37,14 @@ function createMonitoringRoutes({ getSupabase = () => require('../config/supabas
 
   const ingestion = express.Router();
   // Mounted before the shared JSON parser and cookie/CSRF stack: send-only key auth.
-  ingestion.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false,
-    message: { error: 'Too many ingestion requests. Retry shortly.' } }));
+  const traceRateLimit = rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false,
+    message: { error: 'Too many ingestion requests. Retry shortly.' } });
+  const logRateLimit = rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false,
+    message: { error: 'Too many log ingestion requests. Retry shortly.' } });
+  const deploymentRateLimit = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false,
+    message: { error: 'Too many deployment events. Retry shortly.' } });
+  const limiters = new Map([['/v1/logs', logRateLimit], ['/v1/deployments', deploymentRateLimit]]);
+  ingestion.use((req, res, next) => (limiters.get(req.path.toLowerCase().replace(/\/$/, '')) ?? traceRateLimit)(req, res, next));
   ingestion.use(lazy(createOtlpIngestRouter));
   ingestion.use(monitoringError);
   return { management, ingestion };
@@ -53,7 +59,21 @@ function startMonitoringRetention(getSupabase = () => require('../config/supabas
       const { error } = await getSupabase().rpc('monitoring_prune_expired');
       if (error) logger.warn('Monitoring retention unavailable; verify the reviewed Monitoring migration.');
     } catch { logger.warn('Monitoring retention storage unavailable.'); }
-    finally { running = false; }
+    finally {
+      try {
+        if (process.env.MONITORING_LOG_RETENTION_ENABLED === 'true') {
+          const { error } = await getSupabase().rpc('monitoring_prune_logs_v1');
+          if (error) logger.warn('Log retention unavailable; verify the reviewed log migration.');
+        }
+      } catch { logger.warn('Log retention storage unavailable.'); }
+      try {
+        if (process.env.MONITORING_DEPLOYMENTS_ENABLED === 'true') {
+          const { error } = await getSupabase().rpc('monitoring_prune_deployments_v1');
+          if (error) logger.warn('Deployment retention unavailable; verify the reviewed deployment migration.');
+        }
+      } catch { logger.warn('Deployment retention storage unavailable.'); }
+      finally { running = false; }
+    }
   }
   const timer = schedule(prune, 60_000);
   timer.unref();

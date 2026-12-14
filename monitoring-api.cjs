@@ -1,5 +1,7 @@
 'use strict';
 const express = require('express');
+const { mountLogSearch, mountLogIngestion } = require('./monitoring-logs-api.cjs');
+const { mountDeployments, mountDeploymentIngestion } = require('./monitoring-deployments.cjs');
 const { randomBytes, createHash } = require('node:crypto');
 const { parseOtlpHttpSpans } = require('./otlp-parser.cjs');
 const { parseAdvancedSpans } = require('./advanced-otlp-parser.cjs');
@@ -17,9 +19,11 @@ function publicIngestUrl() {
   return process.env.MONITORING_PUBLIC_OTLP_TRACES_URL || 'https://to-backendapi-v1-kctb.onrender.com/otlp/v1/traces';
 }
 
+const MAP_SPAN_LIMIT = 5000;
+
 // Supply resolveUserId(req), which MUST verify the user's existing authentication
 // and return its stable user UID. Never read a user ID from a caller-controlled header.
-function createManagementRouter({ supabase, resolveUserId, advancedTraces = process.env.MONITORING_ADVANCED_TRACES_ENABLED === 'true' }) {
+function createManagementRouter({ supabase, resolveUserId, logExplorer, logIngestion, deployments, dependencyNames = process.env.MONITORING_DEPENDENCY_NAMES_ENABLED === 'true', serviceMap = process.env.MONITORING_SERVICE_MAP_ENABLED === 'true', advancedTraces = process.env.MONITORING_ADVANCED_TRACES_ENABLED === 'true' }) {
   assertSupabase(supabase);
   if (typeof resolveUserId !== 'function') throw new Error('resolveUserId(req) is mandatory');
   const router = express.Router();
@@ -43,6 +47,9 @@ function createManagementRouter({ supabase, resolveUserId, advancedTraces = proc
     if (!data) { errorResponse(res, 404, 'Project not found'); return null; }
     return data;
   }
+
+  mountLogSearch(router, { supabase, ownedProject, enabled: logExplorer, receiverEnabled: logIngestion });
+  mountDeployments(router, { supabase, ownedProject, enabled: deployments, logExplorer });
 
   for (const mode of ['search', 'performance']) router.get(`/projects/:id/${mode}`, async (req, res, next) => {
     try {
@@ -194,6 +201,36 @@ function createManagementRouter({ supabase, resolveUserId, advancedTraces = proc
     } catch(error) {next(error);}
   });
 
+  router.get('/projects/:id/service-map', async (req, res, next) => {
+    try {
+      if (!await ownedProject(req, res)) return;
+      if (!serviceMap || !advancedTraces) return errorResponse(res,404,'Service Map is disabled on this backend');
+      if (Object.entries(req.query).some(([key,value]) => !['range','environment','service'].includes(key) || typeof value !== 'string')) {
+        return errorResponse(res,400,'Unsupported service map filter');
+      }
+      const {searchOptions}=require('./monitoring-search.cjs');
+      const {filters}=searchOptions(req.query,req.params.id,req.toMonitoringUserId);
+      if(filters.service&&!/^[A-Za-z][A-Za-z0-9_.-]{0,99}$/.test(filters.service)) return errorResponse(res,400,'Invalid service');
+      const fields='project_id,trace_id,span_id,parent_span_id,span_kind,started_at,duration_ms,service_name,http_method,http_route,http_status,db_system,db_operation,db_layer,operation_status,span_error';
+      // Newest first, in pages: PostgREST returns at most 1,000 rows per request.
+      const found=new Map(),signal=AbortSignal.timeout(12000);
+      let full=true;
+      for(let from=0;full&&from<MAP_SPAN_LIMIT;from+=1000){
+        let query=supabase.from('monitoring_spans').select(fields+(dependencyNames?',peer_name':'')).eq('project_id',req.params.id)
+          .gte('started_at',filters.start).lte('started_at',filters.end);
+        if(filters.environment) query=query.eq('environment',filters.environment);
+        const {data,error}=await query.order('started_at',{ascending:false}).order('id',{ascending:false}).range(from,from+999).abortSignal(signal);
+        if(error) throw error;
+        for(const row of data||[]) found.set(row.trace_id+row.span_id,row);
+        full=data?.length===1000;
+      }
+      const rows=[...found.values()];
+      const report=require('./monitoring-service-map.cjs').serviceMapReport(rows,filters.service);
+      return res.json({...report,window:{start:filters.start,end:filters.end},sampled_spans:rows.length,possibly_truncated:full,
+        span_limit:MAP_SPAN_LIMIT,dependency_names:dependencyNames});
+    } catch(error){ next(error); }
+  });
+
   router.get('/projects/:id/database-insights', async (req, res, next) => {
     try {
       if (!await ownedProject(req, res)) return;
@@ -264,9 +301,10 @@ function createManagementRouter({ supabase, resolveUserId, advancedTraces = proc
   return router;
 }
 
-function createOtlpIngestRouter({ supabase, advancedTraces = process.env.MONITORING_ADVANCED_TRACES_ENABLED === 'true',
+function createOtlpIngestRouter({ supabase, logIngestion, logMessages, deployments, advancedTraces = process.env.MONITORING_ADVANCED_TRACES_ENABLED === 'true',
   advancedIngest = advancedTraces && process.env.MONITORING_ADVANCED_TRACES_INGEST_ENABLED !== 'false',
-  deepSpans = process.env.MONITORING_DEEP_SPANS_ENABLED === 'true' }) {
+  deepSpans = process.env.MONITORING_DEEP_SPANS_ENABLED === 'true',
+  dependencyNames = process.env.MONITORING_DEPENDENCY_NAMES_ENABLED === 'true' }) {
   assertSupabase(supabase);
   const router = express.Router();
   router.post('/v1/traces', express.json({ type: 'application/json', limit: '256kb' }), async (req, res, next) => {
@@ -280,10 +318,10 @@ function createOtlpIngestRouter({ supabase, advancedTraces = process.env.MONITOR
         .select('id,project_id').eq('key_hash', hashKey(secret)).is('revoked_at', null).maybeSingle();
       if (keyError) throw keyError;
       if (!key) return errorResponse(res, 401, 'Invalid project ingestion key');
-      const spans = (advancedTraces && advancedIngest ? parseAdvancedSpans : parseOtlpHttpSpans)(req.body, key.project_id, Date.now(), {allowDatabaseNames: process.env.MONITORING_DATABASE_NAMES_ENABLED === 'true', allowInternal: deepSpans});
+      const spans = (advancedTraces && advancedIngest ? parseAdvancedSpans : parseOtlpHttpSpans)(req.body, key.project_id, Date.now(), {allowDatabaseNames: process.env.MONITORING_DATABASE_NAMES_ENABLED === 'true', allowInternal: deepSpans, allowPeerNames: dependencyNames});
       // Revalidate the key, enforce quota, persist spans, and update project status
       // in one transaction. Client-supplied project IDs are never trusted.
-      const { data, error } = await supabase.rpc(advancedTraces && advancedIngest ? 'monitoring_ingest_spans_v2' : 'monitoring_ingest_spans', {
+      const { data, error } = await supabase.rpc(advancedTraces && advancedIngest ? dependencyNames ? 'monitoring_ingest_spans_v3' : 'monitoring_ingest_spans_v2' : 'monitoring_ingest_spans', {
         p_key_hash: hashKey(secret), p_spans: spans,
       });
       if (error) throw error;
@@ -300,10 +338,9 @@ function createOtlpIngestRouter({ supabase, advancedTraces = process.env.MONITOR
       next(e);
     }
   });
-  // Explicitly reject unsupported signals, rather than suggesting they are stored.
-  for (const signal of ['logs', 'metrics']) {
-    router.post(`/v1/${signal}`, (req, res) => errorResponse(res, 501, `${signal} ingestion not enabled in v1`));
-  }
+  mountLogIngestion(router, { supabase, hashKey, enabled: logIngestion, allowMessages: logMessages });
+  mountDeploymentIngestion(router, { supabase, hashKey, enabled: deployments });
+  router.post('/v1/metrics', (req, res) => errorResponse(res, 501, 'metrics ingestion not enabled in v1'));
   return router;
 }
 module.exports = { createManagementRouter, createOtlpIngestRouter };

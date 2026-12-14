@@ -475,3 +475,12 @@ Chrome passed all 50 combinations of the five interfaces, five data states, and 
 **Phase 2A status:** implementation and local acceptance passed for the available infrastructure. Real MySQL, MySQL2 against a real server, MariaDB and Redis integrations remain unverified. Production readiness remains gated by confirmed deployment and schema identity, verified backups/PITR and isolated restore evidence, explicit rollout approval, and the staged and hosted smoke tests above. No production telemetry, migrations, deployments or settings were changed during this continuation.
 
 For current production evidence and the ordered approval gates, use the [Phase 2A administrator release checklist](to-monitor-phase2a-production-release.md) and [read-only release checks](../supabase/monitoring-phase2a-release-check.sql).
+
+
+## Understandable observability
+
+The monitoring workspace uses Simple View for plain-language observations and investigation actions, Engineering View for retained technical evidence and limits, and Learning View for contextual explanations. Findings describe the project, service when known, observed window, evidence, potential impact, coverage limits and a relevant next step. Missing evidence and recorded zero activity are different states. Related views preserve authorized project and available filter context.
+
+Phase 2B starts with Log Explorer on isolated local branches. See the [Phase 2B developer experience report](to-monitor-phase2b-developer-experience.md) for the API, local migration and acceptance evidence. Pinned Phase 2A release refs are preserved.
+
+Log Explorer, Service Map and Deployments passed local acceptance on 2026-12-14. None is released. See the [Phase 2B report](to-monitor-phase2b-report.md) and the [permanent observability rules](to-monitor-understandable-observability.md).

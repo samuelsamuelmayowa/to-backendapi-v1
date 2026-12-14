@@ -46,6 +46,12 @@ function route(value) {
     : /\d/.test(segment) || segment.length > 32 ? ':id' : segment).join('/');
 }
 function safeIdentifier(value) { return typeof value === 'string' && /^[A-Za-z_][A-Za-z0-9_.-]{0,62}$/.test(value) ? value : null; }
+function safePeer(value) {
+  // Names only: IP addresses and labels that look like identifiers are dropped.
+  if (typeof value !== 'string' || value.length > 100) return null;
+  const name = value.toLowerCase();
+  return /^[a-z0-9-]{1,24}(\.[a-z0-9-]{1,24}){0,7}$/.test(name) && !/\d{5,}|^[\d.]+$/.test(name) ? name : null;
+}
 function parseAdvancedSpans(body, projectId, now = Date.now(), options = {}) {
   if (!body || !Array.isArray(body.resourceSpans)) fail('Expected OTLP resourceSpans array');
   if (body.resourceSpans.length > 10) fail('Too many resources', 413);
@@ -103,6 +109,7 @@ function parseAdvancedSpans(body, projectId, now = Date.now(), options = {}) {
           service_version: typeof version === 'string' && /^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(version) ? version : null,
           db_namespace: database && options.allowDatabaseNames ? safeIdentifier(a.get('db.namespace') ?? a.get('db.name')) : null,
           db_collection: database && options.allowDatabaseNames ? safeIdentifier(a.get('db.collection.name') ?? a.get('db.mongodb.collection') ?? a.get('db.sql.table')) : null,
+          ...(options.allowPeerNames && kind === 'CLIENT' && method ? { peer_name: safePeer(a.get('server.address')) } : {}),
           db_layer: database ? logical ? 'logical' : 'physical' : null,
           operation_status: span.status?.code === 2 || span.status?.code === 'STATUS_CODE_ERROR' || errorType ? 'error' : span.status?.code === 1 || span.status?.code === 'STATUS_CODE_OK' ? 'ok' : 'unknown',
           db_system: database ? system : null, db_operation: operation, error_type: errorType,
@@ -115,4 +122,4 @@ function parseAdvancedSpans(body, projectId, now = Date.now(), options = {}) {
   }
   return rows;
 }
-module.exports = { parseAdvancedSpans };
+module.exports = { parseAdvancedSpans, safeRoute: route, safePeer };

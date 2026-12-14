@@ -16,7 +16,7 @@ function sanitizedResource(span, resources) {
   const attributes = span.resource?.attributes ?? {};
   const inputService = attributes['service.name'] ?? process.env.OTEL_SERVICE_NAME;
   const inputEnvironment = attributes['deployment.environment.name'] ?? attributes['deployment.environment'] ?? process.env.OTEL_DEPLOYMENT_ENVIRONMENT;
-  const inputVersion = attributes['service.version'];
+  const inputVersion = attributes['service.version'] ?? process.env.MONITORING_SERVICE_VERSION;
   const service = typeof inputService === 'string' && /^[A-Za-z][A-Za-z0-9_.-]{0,99}$/.test(inputService) ? inputService : 'node-service';
   const environment = ['development','staging','production','test'].includes(inputEnvironment) ? inputEnvironment : null;
   const version = typeof inputVersion === 'string' && /^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(inputVersion) ? inputVersion : null;
@@ -33,6 +33,12 @@ function sanitizedResource(span, resources) {
 function safeRoute(value) {
   if (typeof value !== 'string' || value.length > 180 || !/^\/[A-Za-z0-9_/:.*{}-]*$/.test(value)) return undefined;
   return value.split('/').map(s => /^[:*{]/.test(s) ? ':id' : /\d/.test(s) || s.length > 32 ? ':id' : s).join('/');
+}
+function safePeer(value) {
+  // Names only: IP addresses and labels that look like identifiers are dropped.
+  if (typeof value !== 'string' || value.length > 100) return undefined;
+  const name = value.toLowerCase();
+  return /^[a-z0-9-]{1,24}(\.[a-z0-9-]{1,24}){0,7}$/.test(name) && !/\d{5,}|^[\d.]+$/.test(name) ? name : undefined;
 }
 function sanitizeSpan(span, resources = new Map()) {
   const input = span.attributes, attributes = {};
@@ -58,6 +64,9 @@ function sanitizeSpan(span, resources = new Map()) {
     if (Number.isInteger(status) && status >= 100 && status <= 599) attributes['http.response.status_code'] = status;
     const route = span.kind === 1 ? safeRoute(input['http.route']) : undefined;
     if (route) attributes['http.route'] = route;
+    // Opt-in: the host name of the API this service called, never its URL.
+    const peer = span.kind === 2 && process.env.MONITORING_DEPENDENCY_NAMES_ENABLED === 'true' ? safePeer(input['server.address'] ?? input['net.peer.name']) : undefined;
+    if (peer) attributes['server.address'] = peer;
   }
   const error = input['error.type'] ?? span.events?.find(e => e.name === 'exception')?.attributes?.['exception.type'];
   if (typeof error === 'string' && error) attributes['error.type'] = errors.has(error) ? error : 'Error';
@@ -124,6 +133,8 @@ if (process.env.OTEL_SDK_DISABLED !== 'true') {
     instrumentations: [getNodeAutoInstrumentations({
       '@opentelemetry/instrumentation-mongodb': { enhancedDatabaseReporting: false, dbStatementSerializer: () => '' },
       '@opentelemetry/instrumentation-mysql2': { maskStatement: true, maskStatementHook: () => '', addSqlCommenterCommentToQueries: false },
+      // Taking a pooled connection is not a database operation; counting it doubles query totals.
+      '@opentelemetry/instrumentation-pg': { ignoreConnectSpans: true },
       '@opentelemetry/instrumentation-mongoose': { enabled: true, dbStatementSerializer: () => '' },
     })],
   });
