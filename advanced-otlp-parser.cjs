@@ -43,6 +43,7 @@ function timestamp(value) {
 function route(value) {
   if (typeof value !== 'string' || value.length > 180 || !/^\/[A-Za-z0-9_/:.*{}-]*$/.test(value)) return null;
   return value.split('/').map(segment => /^[:*{]/.test(segment) ? segment
+    : /^v\d{1,2}$/i.test(segment) ? segment // API versions such as v1 are not identifiers
     : /\d/.test(segment) || segment.length > 32 ? ':id' : segment).join('/');
 }
 function safeIdentifier(value) { return typeof value === 'string' && /^[A-Za-z_][A-Za-z0-9_.-]{0,62}$/.test(value) ? value : null; }

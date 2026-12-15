@@ -32,7 +32,8 @@ function sanitizedResource(span, resources) {
 }
 function safeRoute(value) {
   if (typeof value !== 'string' || value.length > 180 || !/^\/[A-Za-z0-9_/:.*{}-]*$/.test(value)) return undefined;
-  return value.split('/').map(s => /^[:*{]/.test(s) ? ':id' : /\d/.test(s) || s.length > 32 ? ':id' : s).join('/');
+  // API versions such as v1 are kept: they name an interface, not a record.
+  return value.split('/').map(s => /^[:*{]/.test(s) ? ':id' : /^v\d{1,2}$/i.test(s) ? s : /\d/.test(s) || s.length > 32 ? ':id' : s).join('/');
 }
 function safePeer(value) {
   // Names only: IP addresses and labels that look like identifiers are dropped.
