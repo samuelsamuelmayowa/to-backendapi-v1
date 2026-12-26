@@ -5,6 +5,8 @@ const { Types, isObjectIdOrHexString } = require("mongoose");
 const { rateLimit } = require("express-rate-limit");
 const StudentMessage = require("../model/StudentMessage");
 const StudentGroupMessage = require("../model/StudentGroupMessage");
+const StudentChatDevice = require("../model/StudentChatDevice");
+const { isPushToken, queueChatPush } = require("../services/studentChatPush");
 const User = require("../model/user");
 const { requireTrustedOrigin, requireSession } = require("../middleware/sessionCookie");
 const { requireDatabase } = require("../services/database");
@@ -50,6 +52,25 @@ const limitByStudent = (limit) => rateLimit({
 });
 
 const limitSends = limitByStudent(30);
+const limitDevices = limitByStudent(20);
+router.put("/push-device", limitDevices, handle(async (req, res) => {
+  const { token, group } = req.body || {};
+  const expiresAt = new Date(req.authClaims.exp * 1000);
+  if (!isPushToken(token) || typeof group !== "boolean" || !(expiresAt > new Date())) {
+    return res.status(400).json({ message: "Could not register this iPhone for chat notifications." });
+  }
+  await StudentChatDevice.init();
+  await StudentChatDevice.updateOne({ token }, { $set: { studentId: req.studentId, group, expiresAt } }, { upsert: true });
+  res.json({ studentId: String(req.studentId) });
+}));
+
+router.delete("/push-device", limitDevices, handle(async (req, res) => {
+  const { token } = req.body || {};
+  if (!isPushToken(token)) return res.status(400).json({ message: "Invalid notification token." });
+  await StudentChatDevice.deleteOne({ token, studentId: req.studentId });
+  res.json({ removed: true });
+}));
+
 function validateMessage(req, res, next) {
   const { text, clientId } = req.body || {};
   if (typeof text !== "string" || !text.trim() || text.trim().length > 2000 ||
@@ -64,14 +85,15 @@ async function saveMessage(Model, req, fields = {}) {
   await Model.init();
   const key = { sender: req.studentId, clientId: req.body.clientId };
   try {
-    return await Model.findOneAndUpdate(key, {
+    const result = await Model.findOneAndUpdate(key, {
       $setOnInsert: { ...fields, text: req.chatText },
-    }, { upsert: true, new: true }).lean();
+    }, { upsert: true, new: true, includeResultMetadata: true }).lean();
+    return { row: result.value, inserted: Boolean(result.lastErrorObject?.upserted) };
   } catch (error) {
     if (error.code !== 11000) throw error;
     const row = await Model.findOne(key).lean();
     if (!row) throw error;
-    return row;
+    return { row, inserted: false };
   }
 }
 
@@ -96,11 +118,12 @@ router.get("/group", handle(async (req, res) => {
 }));
 
 router.post("/group", limitSends, validateMessage, handle(async (req, res) => {
-  const row = await saveMessage(StudentGroupMessage, req);
+  const { row, inserted } = await saveMessage(StudentGroupMessage, req);
   if (row.text !== req.chatText) {
     return res.status(409).json({ message: "This message ID has already been used." });
   }
   res.json({ message: { ...message(row, req.studentId), senderName: req.studentName } });
+  if (inserted) void queueChatPush(req.studentId);
 }));
 
 router.get("/students", limitByStudent(30), handle(async (req, res) => {
@@ -174,11 +197,12 @@ router.post("/threads/:peerId", limitSends, validateMessage, handle(async (req, 
   const { studentId: sender, peerId: recipient } = req;
   if (!await User.exists({ _id: recipient })) return res.status(404).json({ message: "Student not found." });
 
-  const row = await saveMessage(StudentMessage, req, { recipient });
+  const { row, inserted } = await saveMessage(StudentMessage, req, { recipient });
   if (!row.recipient.equals(recipient) || row.text !== req.chatText) {
     return res.status(409).json({ message: "This message ID has already been used." });
   }
   res.json({ message: message(row, sender) });
+  if (inserted) void queueChatPush(sender, recipient);
 }));
 
 module.exports = router;

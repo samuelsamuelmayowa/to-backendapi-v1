@@ -9,6 +9,8 @@ const { Types } = require("mongoose");
 const User = require("../model/user");
 const StudentMessage = require("../model/StudentMessage");
 const StudentGroupMessage = require("../model/StudentGroupMessage");
+const StudentChatDevice = require("../model/StudentChatDevice");
+const push = require("../services/studentChatPush");
 const database = require("../services/database");
 
 test("private chat scopes history to its participants and group chat is shared by signed-in students", async (t) => {
@@ -22,11 +24,12 @@ test("private chat scopes history to its participants and group chat is shared b
     if (originalSecret === undefined) delete process.env.JWT_SECRET;
     else process.env.JWT_SECRET = originalSecret;
   });
-  const session = jwt.sign({ email, userId: String(me), purpose: "sign-in" }, process.env.JWT_SECRET);
+  const session = jwt.sign({ email, userId: String(me), purpose: "sign-in" }, process.env.JWT_SECRET, { expiresIn: "1h" });
   const peerSession = jwt.sign({ email: peerEmail, userId: String(peer), purpose: "sign-in" }, process.env.JWT_SECRET);
   const otherToken = jwt.sign({ email, userId: String(me) }, process.env.JWT_SECRET);
 
   t.mock.method(database, "requireDatabase", (req, res, next) => next());
+  t.mock.method(push, "queueChatPush", () => {});
   t.mock.method(User, "findOne", (filter) => {
     if (filter._id === String(peer)) {
       assert.equal(filter.email, peerEmail);
@@ -48,8 +51,9 @@ test("private chat scopes history to its participants and group chat is shared b
   let sent;
   t.mock.method(StudentMessage, "findOneAndUpdate", (key, update) => ({
     lean: async () => {
+      const inserted = !sent;
       sent ??= { _id: new Types.ObjectId(), sentAt: new Date(), ...key, ...update.$setOnInsert };
-      return sent;
+      return { value: sent, lastErrorObject: inserted ? { upserted: sent._id } : {} };
     },
   }));
 
@@ -97,8 +101,9 @@ test("private chat scopes history to its participants and group chat is shared b
     lean: async () => {
       assert.deepEqual(key, { sender: me, clientId: "group-test-1" });
       assert.deepEqual(update.$setOnInsert, { text: "Hello everyone" });
+      const inserted = !groupRow;
       groupRow ??= { _id: new Types.ObjectId(), sentAt: new Date(), ...key, ...update.$setOnInsert };
-      return groupRow;
+      return { value: groupRow, lastErrorObject: inserted ? { upserted: groupRow._id } : {} };
     },
   }));
   const postGroup = () => fetch(groupUrl, {
@@ -129,4 +134,55 @@ test("private chat scopes history to its participants and group chat is shared b
     next: null,
   });
   assert.equal(StudentMessage.find.mock.callCount(), 1);
+  assert.deepEqual(push.queueChatPush.mock.calls.map(call => call.arguments), [[me, peer], [me]]);
+
+  t.mock.method(StudentChatDevice, "init", async () => {});
+  t.mock.method(StudentChatDevice, "updateOne", async (filter, update) => {
+    assert.deepEqual(filter, { token: "ExpoPushToken[test-iphone]" });
+    assert.ok(update.$set.studentId.equals(me));
+    assert.equal(update.$set.group, false);
+    assert.ok(update.$set.expiresAt > new Date());
+  });
+  t.mock.method(StudentChatDevice, "deleteOne", async (filter) => {
+    assert.deepEqual(filter, { token: "ExpoPushToken[test-iphone]", studentId: me });
+  });
+  const deviceUrl = new URL("../push-device", url);
+  const deviceRequest = (method) => fetch(deviceUrl, {
+    method,
+    headers: { Authorization: `Bearer ${session}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ token: "ExpoPushToken[test-iphone]", group: false, studentId: String(peer) }),
+  });
+  assert.equal((await fetch(deviceUrl, { method: "PUT" })).status, 401);
+  const registration = await deviceRequest("PUT");
+  assert.equal(registration.status, 200);
+  assert.deepEqual(await registration.json(), { studentId: String(me) });
+  assert.equal((await deviceRequest("DELETE")).status, 200);
+});
+
+test("push delivery selects the recipient or opted-in group devices and omits message text", async (t) => {
+  const sender = new Types.ObjectId();
+  const recipient = new Types.ObjectId();
+  const device = { token: "ExpoPushToken[test-iphone]", studentId: recipient };
+  const filters = [];
+  t.mock.method(StudentChatDevice, "find", (filter) => {
+    filters.push(filter);
+    return { select: () => ({ lean: () => ({ cursor: async function* () { yield device; } }) }) };
+  });
+  const payloads = [];
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    payloads.push(JSON.parse(options.body)[0]);
+    return { ok: true, json: async () => ({ data: [{ status: "ok" }] }) };
+  });
+
+  await push.queueChatPush(sender, recipient);
+  await push.queueChatPush(sender);
+
+  assert.deepEqual(filters.map(({ expiresAt, ...filter }) => {
+    assert.ok(expiresAt.$gt instanceof Date);
+    return filter;
+  }), [{ studentId: recipient }, { studentId: { $ne: sender }, group: true }]);
+  assert.deepEqual(payloads.map(({ body, data }) => [body, data]), [
+    ["New private message", { kind: "student-chat", peerId: String(sender), studentId: String(recipient) }],
+    ["New student group message", { kind: "student-chat", peerId: "group", studentId: String(recipient) }],
+  ]);
 });
