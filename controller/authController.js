@@ -162,7 +162,7 @@ const login = (req, res, next) => {
             error.statusCode = 403;
             throw error;
         }
-        const token = jwt.sign({ email: loadedUser.email, userId: loadedUser._id.toString() },
+        const token = jwt.sign({ email: loadedUser.email, userId: loadedUser._id.toString(), purpose: "sign-in" },
             // 'sfcdhbvdhs vsdvjsvsvvd',
             process.env.JWT_SECRET,
             {
@@ -413,7 +413,7 @@ const googleMobileAuth = async (req, res, next) => {
                 if (!user) throw error;
             }
         }
-        const token = jwt.sign({ email: user.email, userId: user._id.toString() },
+        const token = jwt.sign({ email: user.email, userId: user._id.toString(), purpose: "sign-in" },
             process.env.JWT_SECRET, { expiresIn: process.env.JWT_TIME || "1d" });
         return res.status(200).json({ token, email: user.email, data: { name: user.name, email: user.email } });
     } catch (error) { next(error); }

@@ -105,6 +105,7 @@ app.use("/api/options", require("../routes/options").createOptionsRouter());
 app.use("/api", pagesroutes);
 app.use("/api", dashboardroutes);
 app.use("/api", sessionRoutes);
+app.use("/api/student-chat", require("../routes/studentChat"));
 app.use('/api/quiz-attempts', require('../routes/quizAttempts')); // Mobile app Splunk exams.
 app.use('/api/stock-quiz-attempts', require('../routes/stockQuizAttempts')); // Mobile app Stocks quizzes.
 app.use("/api", stockQuizRoutes);
