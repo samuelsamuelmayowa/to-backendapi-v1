@@ -16,6 +16,8 @@ const quizAttemptSchema = new mongoose.Schema({
   score: Number,
   totalQuestions: Number,
   resultId: mongoose.Schema.Types.ObjectId,
+  insightsMetadata: { type: mongoose.Schema.Types.Mixed, select: false },
+  insightsMark: { type: mongoose.Schema.Types.Mixed, select: false },
   result: mongoose.Schema.Types.Mixed, // Stocks quizzes: the marking reply, shown again if submitted twice.
 }, { timestamps: true, minimize: false });
 

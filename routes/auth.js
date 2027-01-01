@@ -14,6 +14,8 @@ const { applySplunkAdminQuizCorrections } = require("../services/splunkAdminQuiz
 const logger = require("../logger");
 const { requireTrustedOrigin, requireSession, requireAdminSession } = require("../middleware/sessionCookie");
 const { checkQuizAccess, quizIdForTitle } = require("../services/studentAccess");
+const { collectEnabled } = require("../services/insightsEligibility");
+const webSitting = require("../services/webInsightsSitting");
 const verifyGoogleIdentity = require("../middleware/verifyGoogleMobile")(require("../firebase"));
 
 
@@ -116,7 +118,13 @@ router.get("/quiz/:name", requireTrustedOrigin, requireSession, async (req, res)
       return res.status(403).json({ message: "This quiz has not been assigned to your account." });
     }
     res.set("Cache-Control", "no-store");
-    res.json(applySplunkAdminQuizCorrections(quiz));
+    const availableQuiz = applySplunkAdminQuizCorrections(quiz);
+    const account = req.authClaims?.userId;
+    if (collectEnabled() && /^[a-f0-9]{24}$/i.test(account || "")) {
+      const data = typeof availableQuiz.toObject === "function" ? availableQuiz.toObject() : availableQuiz;
+      return res.json({ ...data, sittingToken: webSitting.issue(data, quizId, account) });
+    }
+    res.json(availableQuiz);
   } catch (err) {
     if (err.statusCode) return res.status(err.statusCode).json({ message: err.message });
     res.status(500).json({ message: err.message });
@@ -137,6 +145,26 @@ router.post("/quiz/save", requireTrustedOrigin, requireSession, async (req, res)
       return res.status(403).json({ message: "This quiz has not been assigned to your account." });
     }
 
+    const accountId = req.authClaims?.userId;
+    const sitting = webSitting.read(req.body.sittingToken, accountId, quizId);
+    if (req.body.sittingToken && !sitting) return res.status(400).json({ message: "This sitting is no longer valid." });
+    if (sitting) {
+      const now = new Date();
+      const filter = { _id: sitting.id, username: email, testName };
+      try {
+        await QuizResult.QuizResult.updateOne(filter, { $setOnInsert: {
+          score, totalQuestions, missedQuestions: missedQuestions || [], createdAt: now, updatedAt: now,
+          sitting: {
+            accountId, examId: quizId, examVersion: sitting.version, gradingSource: "web-client",
+            startedAt: new Date(sitting.iat * 1000), completedAt: now,
+            completionReason: "unverified-client-submission", eligibleAtSave: false,
+          },
+        } }, { upsert: true, runValidators: true, timestamps: false });
+      } catch (error) {
+        if (error.code !== 11000 || !await QuizResult.QuizResult.exists(filter)) throw error;
+      }
+      return res.status(201).json({ _id: sitting.id });
+    }
     const result = new QuizResult.QuizResult({
       username: email,
       testName,
@@ -148,8 +176,8 @@ router.post("/quiz/save", requireTrustedOrigin, requireSession, async (req, res)
     await result.save();
     res.status(201).json(result);
   } catch (err) {
-    console.error("Error saving quiz result:", err);
-    res.status(500).json({ message: err.message });
+    console.error("Error saving quiz result.");
+    res.status(500).json({ message: "The quiz result could not be saved." });
   }
 });
 

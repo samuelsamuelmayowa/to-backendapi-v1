@@ -52,6 +52,20 @@ const quizResultSchema = new Schema(
     testName: { type: String, required: true },
     score: { type: Number, required: true },
     totalQuestions: { type: Number, required: true },
+    sitting: {
+      type: new Schema({
+        accountId: Schema.Types.ObjectId,
+        examId: String,
+        examVersion: String,
+        gradingSource: String,
+        startedAt: Date,
+        completedAt: Date,
+        completionReason: String,
+        answered: Number,
+        eligibleAtSave: Boolean,
+      }, { _id: false }),
+      select: false,
+    },
 
     missedQuestions: [
       {

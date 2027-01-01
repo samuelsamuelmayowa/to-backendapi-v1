@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Server-graded sample practice</title>
+<style>
+body{font:1rem/1.5 system-ui;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#163249;background:#f4f7fa}fieldset{margin:1rem 0;background:white;border:1px solid #507088}label{display:block;padding:.35rem}button{padding:.6rem 1rem}a{margin-right:1rem} [hidden]{display:none!important}
+</style>
+<h1>Server-graded sample practice</h1>
+<p>Local sample data. This browser-only fixture uses the native quiz API, including server timing and scoring.</p>
+<p>For the prediction walkthrough, wait for a pending forecast in the instructor panel before starting the next sitting.</p>
+<p><a href="/fixtures">Switch sample account</a> <a href="http://127.0.0.1:15173/dashboard/learning-insights">My Learning Insights</a></p>
+<p id="status" role="status">Checking your session…</p>
+<button id="start" hidden>Start practice</button>
+<form id="quiz" hidden><div id="questions"></div><button type="submit">Submit answers</button></form>
+<script>
+const statusLine = document.getElementById("status");
+const start = document.getElementById("start");
+const form = document.getElementById("quiz");
+const questions = document.getElementById("questions");
+let csrf, selectedQuiz, sitting;
+async function api(path, body, method = "POST") {
+  const response = await fetch("/api" + path, body === undefined ? {} : {
+    method, headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw Error("Request failed");
+  return response.json();
+}
+async function setup() {
+  try {
+    const session = await api("/session");
+    if (!session.authenticated || session.user.role === "admin") throw Error();
+    csrf = session.csrfToken;
+    ({ quizzes: [selectedQuiz] } = await api("/quiz-attempts"));
+    if (!selectedQuiz) throw Error();
+    statusLine.textContent = selectedQuiz.name;
+    start.hidden = false;
+  } catch {
+    statusLine.textContent = "Sign in as a sample learner with a practice assignment.";
+  }
+}
+start.onclick = async () => {
+  start.disabled = true;
+  try {
+    sitting = await api("/quiz-attempts/" + selectedQuiz.id + "/start", {});
+    questions.replaceChildren(...sitting.questions.map((question, index) => {
+      const fieldset = document.createElement("fieldset");
+      const legend = document.createElement("legend");
+      legend.textContent = question.question;
+      fieldset.append(legend);
+      for (const option of question.options) {
+        const label = document.createElement("label");
+        const control = document.createElement("input");
+        control.type = question.multi ? "checkbox" : "radio";
+        control.name = "question-" + index;
+        control.value = option;
+        control.checked = sitting.attempt.answers[question.id]?.includes(option) ?? false;
+        label.append(control, " " + option);
+        fieldset.append(label);
+      }
+      return fieldset;
+    }));
+    statusLine.textContent = "Server deadline: " + new Date(sitting.attempt.expiresAt).toLocaleTimeString();
+    start.hidden = true;
+    form.hidden = false;
+  } catch {
+    statusLine.textContent = "Unable to start. Try again.";
+  } finally { start.disabled = false; }
+};
+function answerPayload() {
+  const values = new FormData(form);
+  const answers = Object.fromEntries(sitting.questions.map((question, index) =>
+    [question.id, values.getAll("question-" + index)]));
+  return { attemptId: sitting.attempt.id, answers };
+}
+let pendingSave = Promise.resolve();
+form.onchange = () => {
+  const payload = answerPayload();
+  pendingSave = pendingSave.then(() => api("/quiz-attempts/" + selectedQuiz.id + "/answers", payload, "PUT"))
+    .catch(() => { statusLine.textContent = "An answer could not be saved yet. Your choices are still on this page."; });
+};
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    const payload = answerPayload();
+    await pendingSave;
+    const result = await api("/quiz-attempts/" + selectedQuiz.id + "/submit", payload);
+    statusLine.textContent = "Saved: " + result.score + " of " + result.totalQuestions + " correct." +
+      (result.late ? " The deadline passed, so the server marked answers saved before the deadline." : "");
+    form.hidden = true;
+    start.textContent = "Start another sitting";
+    start.hidden = false;
+  } catch { statusLine.textContent = "Unable to submit. Try again."; }
+  finally { button.disabled = false; }
+};
+setup();
+</script>
+</html>
