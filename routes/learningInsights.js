@@ -60,6 +60,22 @@ function privatePreview(req, res, next) {
   next();
 }
 
+function insightsAccess(req, res, next) {
+  if (process.env.NODE_ENV !== "production") return privatePreview(req, res, next);
+  res.set("Cache-Control", "private, no-store");
+  if (process.env.LEARNING_INSIGHTS_PRODUCTION !== "1" || process.env.LEARNING_ML_FIXTURES === "1") {
+    return res.sendStatus(404);
+  }
+  return next();
+}
+
+function requireInsightsStorage(req, res, next) {
+  if (process.env.NODE_ENV === "production" && mongoose.connection.db?.databaseName === "toa_insights_fixture") {
+    return res.sendStatus(404);
+  }
+  return next();
+}
+
 async function studentInsights(req, res) {
   const username = String(req.authClaims?.email || "").trim().toLowerCase();
   const userId = req.authClaims?.userId;
@@ -111,6 +127,7 @@ async function studentInsights(req, res) {
   const change = !totals.mixedVersions && latest !== null && trend.firstCount === 1
     && trend.distinctDates > 1 ? latest - trend.first : null;
   return res.json({
+    sampleData: process.env.NODE_ENV !== "production",
     exams: permitted.map(({ id, name }) => ({ id, name })),
     exam: exam.id, summary: { ...totals, latest, change }, history: response.history, page,
     hasMore: page < 500 && totals.count > page * PAGE_SIZE,
@@ -187,7 +204,7 @@ async function instructorInsights(req, res) {
   const rosterByQuiz = new Map(assigned.map(entry => [entry._id, entry.count]));
   const safeBreakdown = (counts, contributors = counts) =>
     contributors.every(n => n === 0 || n >= MIN_GROUP) ? counts : null;
-  return res.json({ minimumGroup: MIN_GROUP, exams: rows.map(row => {
+  return res.json({ sampleData: process.env.NODE_ENV !== "production", minimumGroup: MIN_GROUP, exams: rows.map(row => {
     const exam = QUIZZES.find(({ title }) => title === row._id);
     const assignedCount = rosterByQuiz.get(`quiz:${exam.id}`);
     return {
@@ -238,7 +255,7 @@ const run = handler => async (req, res) => {
     res.status(503).json({ message: "Learning insights are temporarily unavailable." });
   }
 };
-router.get("/me/learning-insights", privatePreview, requireTrustedOrigin, requireSession, requireDatabase, run(studentInsights));
-router.get("/admin/learning-insights", privatePreview, requireTrustedOrigin, requireSession, requireAdminSession, requireDatabase, run(instructorInsights));
+router.get("/me/learning-insights", insightsAccess, requireTrustedOrigin, requireSession, requireDatabase, requireInsightsStorage, run(studentInsights));
+router.get("/admin/learning-insights", insightsAccess, requireTrustedOrigin, requireSession, requireAdminSession, requireDatabase, requireInsightsStorage, run(instructorInsights));
 router.get("/admin/learning-insights/experiment", privatePreview, requireTrustedOrigin, requireSession, requireAdminSession, requireDatabase, run(experimentalStatus));
 module.exports = router;
