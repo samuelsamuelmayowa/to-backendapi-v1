@@ -9,6 +9,7 @@ const { applySplunkAdminQuizCorrections } = require('../services/splunkAdminQuiz
 const { QUIZZES, findQuiz, openQuestions, cleanAnswers, mark, expired, AnswerError } = require('../services/quizAttempts');
 const Attempt = require('../model/QuizAttempt');
 const Quiz = require('../model/quiz');
+const { collectEnabled, fixtureEligible, examVersion } = require('../services/insightsEligibility');
 
 const router = express.Router();
 const run = fn => async (req, res, next) => { try { await fn(req, res, next); } catch (error) { next(error); } };
@@ -43,16 +44,45 @@ const attemptView = attempt => ({
   id: String(attempt._id), startedAt: attempt.startedAt, expiresAt: attempt.expiresAt, answers: attempt.answers || {},
 });
 
+// MongoDB's existing unique _id makes retries converge on one result document.
+// The committed sitting carries the mark used for retries after a partial failure.
+async function saveTrackedResult(attempt) {
+  const mark = attempt.insightsMark;
+  const metadata = attempt.insightsMetadata;
+  const filter = { _id: attempt._id, username: attempt.email, testName: attempt.testName };
+  try {
+    await Quiz.QuizResult.updateOne(filter, { $setOnInsert: {
+      score: mark.score, totalQuestions: mark.totalQuestions, missedQuestions: mark.missedQuestions,
+      sitting: { ...metadata, completedAt: attempt.submittedAt },
+      createdAt: attempt.submittedAt, updatedAt: attempt.submittedAt,
+    } }, { upsert: true, timestamps: false, runValidators: true });
+  } catch (error) {
+    if (error.code !== 11000 || !await Quiz.QuizResult.exists(filter)) throw error;
+  }
+  await Attempt.updateOne({ _id: attempt._id, resultId: { $exists: false } }, { $set: { resultId: attempt._id } });
+  return mark;
+}
+
 // Marks a sitting once and stores the result where the website keeps its quiz results, so
 // it shows in the student's results and to admins in the same way.
-async function finish(attempt, quiz, answers) {
+async function finish(attempt, quiz, answers, completionReason = "submitted") {
   const marked = mark(quiz, answers);
+  const tracked = attempt.insightsMetadata;
+  const trackedFields = tracked ? {
+    insightsMark: marked,
+    insightsMetadata: {
+      ...tracked, completionReason, gradingSource: "native-server",
+      answered: Object.values(answers).filter(choices => choices.length > 0).length,
+      eligibleAtSave: tracked.eligibleAtSave && fixtureEligible(attempt.email) && tracked.examVersion === examVersion(quiz),
+    },
+  } : {};
   const claimed = await Attempt.findOneAndUpdate(
     { _id: attempt._id, email: attempt.email, status: 'open' },
-    { $set: { status: 'submitted', answers, submittedAt: new Date(), score: marked.score, totalQuestions: marked.totalQuestions } },
+    { $set: { status: 'submitted', answers, submittedAt: new Date(), score: marked.score, totalQuestions: marked.totalQuestions, ...trackedFields } },
     { new: true },
   ).lean();
   if (!claimed) return null; // Already submitted from another request.
+  if (tracked) return saveTrackedResult({ ...claimed, ...trackedFields });
   try {
     const result = await Quiz.QuizResult.create({
       username: attempt.email, testName: attempt.testName, score: marked.score,
@@ -70,7 +100,7 @@ async function finish(attempt, quiz, answers) {
 // so far, as the website does when its timer ends. One with no answers is just removed.
 async function closeIfExpired(attempt, quiz) {
   if (!attempt || attempt.status !== 'open' || !expired(attempt)) return attempt;
-  if (Object.keys(attempt.answers || {}).length) await finish(attempt, quiz, attempt.answers);
+  if (Object.keys(attempt.answers || {}).length) await finish(attempt, quiz, attempt.answers, "timeout");
   else await Attempt.deleteOne({ _id: attempt._id, status: 'open' });
   return null;
 }
@@ -97,13 +127,21 @@ router.get('/', run(async (req, res) => {
 router.post('/:quizId/start', requireQuiz, run(async (req, res) => {
   const email = emailOf(req);
   const { quizEntry: entry, quiz } = req;
-  let attempt = await closeIfExpired(await Attempt.findOne({ email, quizId: entry.id, status: 'open' }).lean(), quiz);
+  const open = Attempt.findOne({ email, quizId: entry.id, status: 'open' });
+  open.select?.("+insightsMetadata");
+  let attempt = await closeIfExpired(await open.lean(), quiz);
   if (!attempt) {
     const startedAt = new Date();
     try {
       attempt = (await Attempt.create({
         email, quizId: entry.id, testName: quiz.title, startedAt,
         expiresAt: new Date(startedAt.getTime() + entry.minutes * 60 * 1000), answers: {},
+        ...(collectEnabled() && /^[a-f0-9]{24}$/i.test(req.authClaims.userId || "") ? {
+          insightsMetadata: {
+            accountId: req.authClaims.userId, examId: entry.id, examVersion: examVersion(quiz), startedAt,
+            eligibleAtSave: fixtureEligible(email),
+          },
+        } : {}),
       })).toObject();
     } catch (error) {
       if (error.code !== 11000) throw error;
@@ -116,7 +154,9 @@ router.post('/:quizId/start', requireQuiz, run(async (req, res) => {
 async function findAttempt(req) {
   const id = String(req.body?.attemptId || '');
   if (!/^[a-f0-9]{24}$/i.test(id)) return null;
-  return Attempt.findOne({ _id: id, email: emailOf(req), quizId: req.quizEntry.id }).lean();
+  const query = Attempt.findOne({ _id: id, email: emailOf(req), quizId: req.quizEntry.id });
+  query.select?.("+insightsMetadata +insightsMark");
+  return query.lean();
 }
 
 // Saves answers as the student goes, so nothing is lost if the app closes.
@@ -134,14 +174,20 @@ router.put('/:quizId/answers', requireQuiz, run(async (req, res) => {
 router.post('/:quizId/submit', requireQuiz, run(async (req, res) => {
   const attempt = await findAttempt(req);
   if (!attempt) return res.status(404).json({ message: 'This quiz sitting was not found.' });
-  if (attempt.status === 'submitted') return res.json({ ...resultView(mark(req.quiz, attempt.answers || {}), attempt), alreadySubmitted: true });
+  if (attempt.status === 'submitted') {
+    const marked = attempt.insightsMark ? await saveTrackedResult(attempt) : mark(req.quiz, attempt.answers || {});
+    return res.json({ ...resultView(marked, attempt), alreadySubmitted: true });
+  }
   // After the end time, answers sent now are ignored and the saved ones are marked.
   const late = expired(attempt);
   const answers = late ? attempt.answers || {} : cleanAnswers(req.quiz, req.body.answers);
-  const marked = await finish(attempt, req.quiz, answers);
+  // Keep the scoring grace period while excluding deadline completions from training.
+  const atDeadline = Date.now() >= new Date(attempt.expiresAt).getTime();
+  const marked = await finish(attempt, req.quiz, answers, atDeadline ? "timeout" : "submitted");
   if (!marked) {
-    const done = await Attempt.findOne({ _id: attempt._id }).lean();
-    return res.json({ ...resultView(mark(req.quiz, done.answers || {}), attempt), alreadySubmitted: true });
+    const done = await findAttempt(req);
+    const winningMark = done.insightsMark ? await saveTrackedResult(done) : mark(req.quiz, done.answers || {});
+    return res.json({ ...resultView(winningMark, attempt), alreadySubmitted: true });
   }
   res.json({ ...resultView(marked, attempt), late });
 }));
@@ -149,7 +195,7 @@ router.post('/:quizId/submit', requireQuiz, run(async (req, res) => {
 router.use((error, req, res, next) => {
   if (error instanceof AnswerError) return res.status(400).json({ message: error.message });
   if (error?.statusCode) return res.status(error.statusCode).json({ message: error.message });
-  console.error('Quiz attempt request failed:', error?.message);
+  console.error('Quiz attempt request failed.');
   res.status(500).json({ message: 'The quiz could not be loaded. Please try again.' });
 });
 

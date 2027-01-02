@@ -52,9 +52,11 @@ function accessResponse(resourceIds) {
   };
 }
 
-async function getMyAccess(emailValue) {
+async function getMyAccess(emailValue, { maxTimeMS } = {}) {
   const email = normalizeEmail(emailValue);
-  const record = await StudentAccess.findOne({ email }).select("resourceIds").lean();
+  const query = StudentAccess.findOne({ email }).select("resourceIds");
+  if (maxTimeMS) query.maxTimeMS(maxTimeMS);
+  const record = await query.lean();
   return accessResponse(resourceIdsFor(record));
 }
 
